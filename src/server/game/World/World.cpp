@@ -14,6 +14,7 @@
 #include "AuctionHouseMgr.h"
 #include "BattlefieldMgr.h"
 #include "BattlegroundMgr.h"
+#include "BattlePayMgr.h"
 #include "BattlePetMgr.h"
 #include "BattlePetSpawnMgr.h"
 #include "BlackMarketMgr.h"
@@ -285,6 +286,7 @@ void World::AddSession_(WorldSession* s)
     s->SendFeatureSystemStatusGlueScreen();
     s->SendAddonsInfo();
     s->SendClientCacheVersion(sWorld->getIntConfig(WorldIntConfigs::CONFIG_CLIENTCACHE_VERSION));
+    sBattlePayMgr->SendBattlePayDistributionList(s);
     if (s->HasBoost())
         s->SendBattlePayDistributionUpdate(0, CHARACTER_BOOST, CHARACTER_BOOST_ALLOW, CHARACTER_BOOST_TEXT_ID, CHARACTER_BOOST_BONUS_TEXT, CHARACTER_BOOST_BONUS_TEXT2);
     s->SendTutorialsData();
@@ -1156,6 +1158,12 @@ void World::LoadConfigSettings(bool reload)
     setIntConfig(WorldIntConfigs::CONFIG_BOOST_START_MONEY, sConfigMgr->GetIntDefault("Boost.StartMoney", 1500000));
     setIntConfig(WorldIntConfigs::CONFIG_BOOST_START_LEVEL, sConfigMgr->GetIntDefault("Boost.StartLevel", 90));
 
+    // Battle Pay (in-game shop)
+    SetBoolConfig(WorldBoolConfigs::CONFIG_BATTLE_PAY_STORE_ENABLED, sConfigMgr->GetBoolDefault("BattlePay.StoreEnabled", false));
+    setIntConfig(WorldIntConfigs::CONFIG_BATTLE_PAY_CURRENCY, sConfigMgr->GetIntDefault("BattlePay.Currency", BATTLE_PAY_CURRENCY_BETA));
+    sBattlePayMgr->SetEnableState(GetBoolConfig(WorldBoolConfigs::CONFIG_BATTLE_PAY_STORE_ENABLED));
+    sBattlePayMgr->SetStoreCurrency(getIntConfig(WorldIntConfigs::CONFIG_BATTLE_PAY_CURRENCY));
+
     //visibility on continents
     m_MaxVisibleDistanceOnContinents = sConfigMgr->GetFloatDefault("Visibility.Distance.Continents", DEFAULT_VISIBILITY_DISTANCE);
     if (m_MaxVisibleDistanceOnContinents < 45 * sWorld->getRate(Rates::RATE_CREATURE_AGGRO))
@@ -1921,6 +1929,9 @@ void World::SetInitialWorldSettings()
 
     SF_LOG_INFO("server.loading", "Loading Battle Pet wild pools...");
     sBattlePetSpawnMgr->LoadFromDB();
+
+    SF_LOG_INFO("server.loading", "Loading Battle Pay store data...");
+    sBattlePayMgr->LoadFromDb();
 
     SF_LOG_INFO("server.loading", "Loading Cinematic path ...");
     sCinematicSequenceMgr->Load();

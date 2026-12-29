@@ -625,6 +625,12 @@ public:                                                 // opcodes handlers
     void SendBattlePayDistributionUpdate(uint64 playerGuid, int8 bonusId, int32 bonusFlag, int32 textId, std::string const& bonusText, std::string const& bonusText2);
     void HandleBattlePayCharBoost(WorldPacket& recvPacket);
 
+    // BattlePay (in-game shop)
+    void HandleBattlePayGetProductList(WorldPacket& recvData);
+    void HandleBattlePayGetPurchaseList(WorldPacket& recvData);
+    void HandleBattlePayStartPurchase(WorldPacket& recvData);
+    void HandleBattlePayConfirmPurchaseResponse(WorldPacket& recvData);
+
     // new
     void HandleMoveUnRootAck(WorldPacket& recvPacket);
     void HandleMoveRootAck(WorldPacket& recvPacket);

@@ -2469,6 +2469,11 @@ public:
         return m_session;
     }
 
+    // Battle Pay (in-game shop) points
+    uint64 GetDonatePoints() const;
+    void DeleteDonatePointsCount(uint64 count);
+    void AddDonatePointsCount(uint64 count);
+
     void BuildCreateUpdateBlockForPlayer(UpdateData* data, Player* target) const override;
     void DestroyForPlayer(Player* target, bool onDeath = false) const override;
     void SendLogXPGain(uint32 GivenXP, Unit* victim, uint32 BonusXP, bool recruitAFriend = false, float group_rate = 1.0f);

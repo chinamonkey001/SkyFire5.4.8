@@ -120,4 +120,9 @@ void LoginDatabaseConnection::DoPrepareStatements()
     PrepareStatement(LOGIN_INS_RBAC_ACCOUNT_PERMISSION, "INSERT INTO rbac_account_permissions (accountId, permissionId, granted, realmId) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE granted = VALUES(granted)", CONNECTION_ASYNC);
     PrepareStatement(LOGIN_DEL_RBAC_ACCOUNT_PERMISSION, "DELETE FROM rbac_account_permissions WHERE accountId = ? AND permissionId = ? AND (realmId = ? OR realmId = -1)", CONNECTION_ASYNC);
     PrepareStatement(LOGIN_INS_GM_NOTE, "INSERT INTO gm_notes (realm_id, account_id, player_id, note_date, note_time, map_id, zone_id, area_id, position_x, position_y, position_z, orientation, location, note, target_npc_entry, target_npc_spawn_guid) VALUES (?, ?, ?, CURDATE(), CURTIME(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_ASYNC);
+
+    // Battle Pay (in-game shop) points
+    PrepareStatement(LOGIN_SEL_BATTLEPAY_DONATE_POINTS, "SELECT dp FROM account WHERE id = ?", CONNECTION_SYNCH);
+    PrepareStatement(LOGIN_UPD_BATTLEPAY_INCREMENT_DONATE_POINTS, "UPDATE account SET dp = dp + ? WHERE id = ?", CONNECTION_ASYNC);
+    PrepareStatement(LOGIN_UPD_BATTLEPAY_DECREMENT_DONATE_POINTS, "UPDATE account SET dp = dp - ? WHERE id = ?", CONNECTION_ASYNC);
 }

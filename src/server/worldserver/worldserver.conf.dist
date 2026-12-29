@@ -3336,6 +3336,27 @@ Boost.StartLevel = 90
 #
 ###################################################################################################
 
+#    BattlePay.StoreEnabled
+#        Description: Enable the in-game shop (Battle Pay). Requires the custom
+#                     battle_pay_* tables in the world database and account.dp
+#                     points column (see sql/custom/battlepay/).
+#        Default:     0 - (Disabled)
+#                     1 - (Enabled)
+#
+
+BattlePay.StoreEnabled = 0
+
+#
+#    BattlePay.Currency
+#        Description: Store currency shown to the client.
+#        Default:     16 - (BETA / custom currency)
+#
+
+BattlePay.Currency = 16
+
+#
+###################################################################################################
+
 # ModuleRBAC.StatePath
 #     Private, writable directory for module-owned RBAC account grants and denials.
 #     Permission definitions/defaults are supplied by each installed module.

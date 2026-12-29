@@ -11,6 +11,7 @@
 #include "AuthnetConnectTo.h"
 #include "BattlegroundMgr.h"
 #include "BotClientUpdatePolicy.h"
+#include "BattlePayMgr.h"
 #include "CharacterBoost.h"
 #include "Common.h"
 #include "Config.h"
@@ -348,6 +349,7 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
     /// Update Timeout timer.
     UpdateTimeOutTime(diff);
     m_charBooster->Update(diff);
+    sBattlePayMgr->Update(diff);
     UpdatePetBattlePvpQueueState();
 
     ///- Before we process anything:

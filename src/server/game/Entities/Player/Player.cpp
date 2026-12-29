@@ -23259,6 +23259,35 @@ void Player::SendRefundInfo(Item* item)
     GetSession()->SendPacket(&data);
 }
 
+uint64 Player::GetDonatePoints() const
+{
+    PreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_BATTLEPAY_DONATE_POINTS);
+    stmt->setUInt32(0, GetSession()->GetAccountId());
+
+    PreparedQueryResult result = LoginDatabase.Query(stmt);
+    if (!result)
+        return 0;
+
+    Field* fields = result->Fetch();
+    return fields[0].GetUInt32();
+}
+
+void Player::DeleteDonatePointsCount(uint64 count)
+{
+    PreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_BATTLEPAY_DECREMENT_DONATE_POINTS);
+    stmt->setUInt32(0, uint32(count));
+    stmt->setUInt32(1, GetSession()->GetAccountId());
+    LoginDatabase.Execute(stmt);
+}
+
+void Player::AddDonatePointsCount(uint64 count)
+{
+    PreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_BATTLEPAY_INCREMENT_DONATE_POINTS);
+    stmt->setUInt32(0, uint32(count));
+    stmt->setUInt32(1, GetSession()->GetAccountId());
+    LoginDatabase.Execute(stmt);
+}
+
 bool Player::AddItem(uint32 itemId, uint32 count)
 {
     uint32 noSpaceForCount = 0;
