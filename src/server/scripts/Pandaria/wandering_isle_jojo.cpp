@@ -250,7 +250,7 @@ void AddSC_jojo_reed_scene()
     new JojoImpact("spell_jojo_reed_impact");
     new JojoImpact("spell_jojo_wood_impact");
     new JojoImpact("spell_jojo_stone_impact");
-    new JojoDestination("spell_jojo_reed_destination",TARGET_DEST_NEARBY_ENTRY_OR_DB);
+    new JojoDestination("spell_jojo_reed_destination",TARGET_DEST_NEARBY_ENTRY);
     new JojoDestination("spell_jojo_wood_destination",TARGET_DEST_NEARBY_ENTRY);
     new JojoDestination("spell_jojo_stone_destination",TARGET_DEST_NEARBY_ENTRY);
     new WisdomScroll();

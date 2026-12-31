@@ -1005,9 +1005,10 @@ class spell_gen_clone : public SpellScriptLoader
                 }
                 else
                 {
-                    // MoP clone spells (e.g. 45204) put SCRIPT_EFFECT on EFFECT_2.
-                    OnEffectHitTarget += SpellEffectFn(spell_gen_clone_SpellScript::HandleScriptEffect, EFFECT_1, SPELL_EFFECT_SCRIPT_EFFECT);
-                    OnEffectHitTarget += SpellEffectFn(spell_gen_clone_SpellScript::HandleScriptEffect, EFFECT_2, SPELL_EFFECT_SCRIPT_EFFECT);
+                    // MoP clone spells put SCRIPT_EFFECT on EFFECT_2 while earlier
+                    // variants use both EFFECT_1 and EFFECT_2; bind to whichever
+                    // effect actually carries SCRIPT_EFFECT.
+                    OnEffectHitTarget += SpellEffectFn(spell_gen_clone_SpellScript::HandleScriptEffect, EFFECT_ALL, SPELL_EFFECT_SCRIPT_EFFECT);
                 }
             }
         };

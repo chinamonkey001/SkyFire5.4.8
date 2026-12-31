@@ -137,6 +137,8 @@ public:
 
     AuctionHouseObject* GetAuctionsMap(uint32 factionTemplateId);
     AuctionHouseObject* GetBidsMap(uint32 factionTemplateId);
+    // houseType: 0 = neutral, 1 = alliance, 2 = horde (AuctionHouseType / AuctionHouseBot)
+    AuctionHouseObject* GetAuctionsMapByType(uint32 houseType);
 
     Item* GetAItem(uint32 id)
     {

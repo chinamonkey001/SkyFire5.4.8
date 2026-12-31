@@ -505,6 +505,9 @@ void Item::DeleteFromDB(SQLTransaction& trans, uint32 itemGuid)
     PreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_ITEM_INSTANCE);
     stmt->setUInt32(0, itemGuid);
     trans->Append(stmt);
+
+    // CustomTransmogrification auxiliary ownership map (display data is stored in item_instance_transmog).
+    trans->PAppend("DELETE FROM custom_transmogrification WHERE GUID = %u", itemGuid);
 }
 
 void Item::DeleteFromDB(SQLTransaction& trans)

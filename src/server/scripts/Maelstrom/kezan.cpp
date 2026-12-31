@@ -1050,7 +1050,7 @@ public:
         void Register() OVERRIDE
         {
             OnEffectHit += SpellEffectFn(Script::Detonate, EFFECT_0, SPELL_EFFECT_DUMMY);
-            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(Script::Select, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(Script::Select, EFFECT_0, TARGET_UNIT_DEST_AREA_ENTRY);
         }
     };
     SpellScript* GetSpellScript() const OVERRIDE { return new Script(); }
@@ -1288,7 +1288,7 @@ public:
         void Register() OVERRIDE
         {
             OnEffectHit += SpellEffectFn(Script::Detonate, EFFECT_0, SPELL_EFFECT_DUMMY);
-            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(Script::Select, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+            OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(Script::Select, EFFECT_0, TARGET_UNIT_DEST_AREA_ENTRY);
         }
     };
     SpellScript* GetSpellScript() const OVERRIDE { return new Script(); }

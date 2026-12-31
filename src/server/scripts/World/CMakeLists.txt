@@ -15,6 +15,7 @@ set(scripts_STAT_SRCS
   World/npc_innkeeper.cpp
   World/npc_professions.cpp
   World/npc_taxi.cpp
+  World/transmog_scripts.cpp
   World/npcs_special.cpp
   World/quest_loot_interactions.cpp
   World/quest_axis_of_awful.cpp

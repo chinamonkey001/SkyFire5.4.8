@@ -6,6 +6,7 @@
 #include "Player.h"
 #include "Chat.h"
 #include "Creature.h"
+#include "CustomLogs.h"
 #include "CreatureAI.h"
 #include "DisableMgr.h"
 #include "GameEventMgr.h"
@@ -817,6 +818,8 @@ void Player::RewardQuest(Quest const* quest, uint32 reward, Object* questGiver, 
 
     moneyRew += quest->GetRewMoney(this);
     ModifyMoney(moneyRew);
+    if (moneyRew)
+        logs::CurrencyTransaction(this, CurrencyOperation::QuerstReward, quest_id, int64(moneyRew));
 
     if (moneyRew > 0)
         UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_MONEY_FROM_QUEST_REWARD, uint32(moneyRew));

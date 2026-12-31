@@ -16,6 +16,7 @@
 #include "BattlegroundMgr.h"
 #include "BattlePayMgr.h"
 #include "BattlePetMgr.h"
+#include "AuctionHouseBot/AuctionHouseBot.h"
 #include "BattlePetSpawnMgr.h"
 #include "BlackMarketMgr.h"
 #include "CalendarMgr.h"
@@ -1164,6 +1165,30 @@ void World::LoadConfigSettings(bool reload)
     sBattlePayMgr->SetEnableState(GetBoolConfig(WorldBoolConfigs::CONFIG_BATTLE_PAY_STORE_ENABLED));
     sBattlePayMgr->SetStoreCurrency(getIntConfig(WorldIntConfigs::CONFIG_BATTLE_PAY_CURRENCY));
 
+    // Played time reward
+    SetBoolConfig(WorldBoolConfigs::CONFIG_TIME_REWARD_ENABLED, sConfigMgr->GetBoolDefault("Played.Time.Reward.Enabled", true));
+    SetBoolConfig(WorldBoolConfigs::CONFIG_TIME_REWARD_ITEM_ENABLED, sConfigMgr->GetBoolDefault("Played.Time.Reward.Item.Enabled", false));
+    setIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_INTERVAL, sConfigMgr->GetIntDefault("Played.Time.Reward.Interval", 1200));
+    setIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_ITEM_ID, sConfigMgr->GetIntDefault("Played.Time.Reward.Item.ID", 49426));
+    setIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_ITEM_COUNT, sConfigMgr->GetIntDefault("Played.Time.Reward.Item.Count", 1));
+    setIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_VP_COUNT, sConfigMgr->GetIntDefault("Played.Time.Reward.VP.Count", 1));
+    if (getIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_ITEM_COUNT) < 1)
+        setIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_ITEM_COUNT, 1);
+    if (getIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_VP_COUNT) < 1)
+        setIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_VP_COUNT, 1);
+
+    // Currency transaction logging thresholds (0 = log everything; negative/skip as source)
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_LOOT_MOB, sConfigMgr->GetIntDefault("Currency.Log.LootMob", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_LOOT_ITEM, sConfigMgr->GetIntDefault("Currency.Log.LootItem", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_MAIL, sConfigMgr->GetIntDefault("Currency.Log.Mail", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_QUEST_REWARD, sConfigMgr->GetIntDefault("Currency.Log.QuestReward", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_TRADE, sConfigMgr->GetIntDefault("Currency.Log.Trade", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_SELL_ITEM, sConfigMgr->GetIntDefault("Currency.Log.SellItem", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_GUILD_BANK, sConfigMgr->GetIntDefault("Currency.Log.GuildBank", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_AUCTION, sConfigMgr->GetIntDefault("Currency.Log.Auction", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_CLEAR_INTERVAL, sConfigMgr->GetIntDefault("Currency.Log.ClearInterval", 0));
+    setIntConfig(WorldIntConfigs::CONFIG_AHBOT_UPDATE_INTERVAL, sConfigMgr->GetIntDefault("AuctionHouseBot.Update.Interval", 20));
+
     //visibility on continents
     m_MaxVisibleDistanceOnContinents = sConfigMgr->GetFloatDefault("Visibility.Distance.Continents", DEFAULT_VISIBILITY_DISTANCE);
     if (m_MaxVisibleDistanceOnContinents < 45 * sWorld->getRate(Rates::RATE_CREATURE_AGGRO))
@@ -1776,6 +1801,9 @@ void World::SetInitialWorldSettings()
     SF_LOG_INFO("server.loading", "Loading Auctions...");
     sAuctionMgr->LoadAuctions();
 
+    SF_LOG_INFO("server.loading", "Loading AuctionHouseBot...");
+    sAuctionBot->Initialize();
+
     SF_LOG_INFO("server.loading", "Loading Guild XP for level...");
     sGuildMgr->LoadGuildXpForLevel();
 
@@ -1957,6 +1985,12 @@ void World::SetInitialWorldSettings()
     m_timers[WUPDATE_CLEANDB].SetInterval(getIntConfig(WorldIntConfigs::CONFIG_LOGDB_CLEARINTERVAL) * MINUTE * IN_MILLISECONDS);
     // clean logs table every 14 days by default
     m_timers[WUPDATE_AUTOBROADCAST].SetInterval(getIntConfig(WorldIntConfigs::CONFIG_AUTOBROADCAST_INTERVAL));
+    {
+        uint32 ahbotInterval = getIntConfig(WorldIntConfigs::CONFIG_AHBOT_UPDATE_INTERVAL);
+        if (!ahbotInterval)
+            ahbotInterval = 20;
+        m_timers[WUPDATE_AHBOT].SetInterval(ahbotInterval * IN_MILLISECONDS);
+    }
     m_timers[WUPDATE_DELETECHARS].SetInterval(DAY * IN_MILLISECONDS); // check for chars to delete every day
 
     m_timers[WUPDATE_PINGDB].SetInterval(getIntConfig(WorldIntConfigs::CONFIG_DB_PING_INTERVAL) * MINUTE * IN_MILLISECONDS);    // Mysql ping time in minutes
@@ -2259,6 +2293,10 @@ void World::Update(uint32 diff)
             stmt->setUInt32(1, uint32(time(0)));
 
             LoginDatabase.Execute(stmt);
+
+            uint32 currencyKeep = sWorld->getIntConfig(WorldIntConfigs::CONFIG_CURRENCY_LOG_CLEAR_INTERVAL);
+            if (currencyKeep > 0)
+                LoginDatabase.PExecute("DELETE FROM `currency_transactions` WHERE `unix_time` < %u", uint32(time(nullptr)) - currencyKeep);
         }
     }
 
@@ -2275,6 +2313,12 @@ void World::Update(uint32 diff)
             m_timers[WUPDATE_AUTOBROADCAST].Reset();
             SendAutoBroadcast();
         }
+    }
+
+    if (m_timers[WUPDATE_AHBOT].Passed())
+    {
+        m_timers[WUPDATE_AHBOT].Reset();
+        sAuctionBot->Update();
     }
 
     sBattlegroundMgr->Update(diff);

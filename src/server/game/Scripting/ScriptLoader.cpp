@@ -63,6 +63,7 @@ void AddSC_reload_commandscript();
 void AddSC_reset_commandscript();
 void AddSC_send_commandscript();
 void AddSC_auction_commandscript();
+void AddSC_ahbot_commandscript();
 void AddSC_server_commandscript();
 void AddSC_tele_commandscript();
 void AddSC_ticket_commandscript();
@@ -80,6 +81,9 @@ void AddSC_npc_professions();
 void AddSC_npc_innkeeper();
 void AddSC_npcs_special();
 void AddSC_npc_taxi();
+void AddSC_npc_teleport();
+void AddSC_transmog();
+void AddSC_custom_reward();
 void AddSC_achievement_scripts();
 
 //eastern kingdoms
@@ -756,6 +760,7 @@ void AddCommandScripts()
     AddSC_reset_commandscript();
     AddSC_send_commandscript();
     AddSC_auction_commandscript();
+    AddSC_ahbot_commandscript();
     AddSC_server_commandscript();
     AddSC_tele_commandscript();
     AddSC_ticket_commandscript();
@@ -775,6 +780,9 @@ void AddWorldScripts()
     AddSC_npc_innkeeper();
     AddSC_npcs_special();
     AddSC_npc_taxi();
+    AddSC_npc_teleport();
+    AddSC_transmog();
+    AddSC_custom_reward();
     AddSC_achievement_scripts();
     AddSC_chat_log();
 #endif

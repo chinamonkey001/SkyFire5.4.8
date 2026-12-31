@@ -5,6 +5,7 @@
 
 set(scripts_STAT_SRCS
   ${scripts_STAT_SRCS}
+  ${sources_Custom}
 )
 
 message("  -> Prepared: Custom")

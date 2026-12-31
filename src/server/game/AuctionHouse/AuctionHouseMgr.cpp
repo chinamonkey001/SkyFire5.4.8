@@ -31,6 +31,19 @@ AuctionHouseMgr::~AuctionHouseMgr()
         delete itr->second;
 }
 
+AuctionHouseObject* AuctionHouseMgr::GetAuctionsMapByType(uint32 houseType)
+{
+    if (sWorld->GetBoolConfig(WorldBoolConfigs::CONFIG_ALLOW_TWO_SIDE_INTERACTION_AUCTION))
+        return &mNeutralAuctions;
+
+    switch (houseType)
+    {
+        case 1: return &mAllianceAuctions;
+        case 2: return &mHordeAuctions;
+        default: return &mNeutralAuctions;
+    }
+}
+
 AuctionHouseObject* AuctionHouseMgr::GetAuctionsMap(uint32 factionTemplateId)
 {
     if (sWorld->GetBoolConfig(WorldBoolConfigs::CONFIG_ALLOW_TWO_SIDE_INTERACTION_AUCTION))

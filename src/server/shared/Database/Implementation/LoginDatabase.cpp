@@ -125,4 +125,5 @@ void LoginDatabaseConnection::DoPrepareStatements()
     PrepareStatement(LOGIN_SEL_BATTLEPAY_DONATE_POINTS, "SELECT dp FROM account WHERE id = ?", CONNECTION_SYNCH);
     PrepareStatement(LOGIN_UPD_BATTLEPAY_INCREMENT_DONATE_POINTS, "UPDATE account SET dp = dp + ? WHERE id = ?", CONNECTION_ASYNC);
     PrepareStatement(LOGIN_UPD_BATTLEPAY_DECREMENT_DONATE_POINTS, "UPDATE account SET dp = dp - ? WHERE id = ?", CONNECTION_ASYNC);
+    PrepareStatement(LOGIN_INS_CURRENCY_TRANSACTIONS, "INSERT INTO `currency_transactions` (`guid`, `unix_time`, `operation`, `param`, `attachments`, `amount_before`, `amount_after`, `realmid`) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", CONNECTION_ASYNC);
 }

@@ -6,6 +6,7 @@
 #include "ScriptMgr.h"
 #include "AccountMgr.h"
 #include "Common.h"
+#include "CustomLogs.h"
 #include "Item.h"
 #include "Language.h"
 #include "Log.h"
@@ -547,6 +548,11 @@ void WorldSession::HandleAcceptTradeOpcode(WorldPacket& /*recvPacket*/)
         _player->ModifyMoney(his_trade->GetMoney());
         trader->ModifyMoney(-int64(his_trade->GetMoney()));
         trader->ModifyMoney(my_trade->GetMoney());
+
+        int64 myTradeSum = int64(his_trade->GetMoney()) - int64(my_trade->GetMoney());
+        int64 hisTradeSum = int64(my_trade->GetMoney()) - int64(his_trade->GetMoney());
+        logs::CurrencyTransaction(_player, CurrencyOperation::Trade, trader->GetGUIDLow(), myTradeSum);
+        logs::CurrencyTransaction(trader, CurrencyOperation::Trade, _player->GetGUIDLow(), hisTradeSum);
 
         if (my_spell)
             my_spell->prepare(&my_targets);

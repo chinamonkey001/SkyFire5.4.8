@@ -1889,11 +1889,13 @@ class spell_darkshore_corpse_soothe : public SpellScriptLoader
                 }
             }
 
-            void RelocateSummonDest(SpellEffIndex /*effIndex*/)
+            void RelocateSummonDest(SpellEffIndex effIndex)
             {
+                if (effIndex != EFFECT_1 || GetSpellInfo()->Effects[effIndex].Effect != SPELL_EFFECT_SUMMON)
+                    return;
+
                 if (GetSpellInfo()->Id != SPELL_ELUNES_PRESENCE_DUMMY
-                    && GetSpellInfo()->Id != SPELL_CALL_WITHERED_ENT
-                    && GetSpellInfo()->Id != SPELL_WITHERED_ENT_DUMMY)
+                    && GetSpellInfo()->Id != SPELL_CALL_WITHERED_ENT)
                     return;
 
                 Unit* target = GetDarkshoreSootheCorpseTarget(GetCaster(), GetExplTargetUnit(), GetSpellInfo()->Id);
@@ -1904,11 +1906,13 @@ class spell_darkshore_corpse_soothe : public SpellScriptLoader
                     dest->Relocate(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), target->GetOrientation());
             }
 
-            void HandleQuestCredit(SpellEffIndex /*effIndex*/)
+            void HandleQuestCredit(SpellEffIndex effIndex)
             {
+                if (effIndex != EFFECT_1 || GetSpellInfo()->Effects[effIndex].Effect != SPELL_EFFECT_SUMMON)
+                    return;
+
                 if (GetSpellInfo()->Id != SPELL_ELUNES_PRESENCE_DUMMY
-                    && GetSpellInfo()->Id != SPELL_CALL_WITHERED_ENT
-                    && GetSpellInfo()->Id != SPELL_WITHERED_ENT_DUMMY)
+                    && GetSpellInfo()->Id != SPELL_CALL_WITHERED_ENT)
                     return;
 
                 Player* player = GetOriginalCaster() ? GetOriginalCaster()->ToPlayer() : NULL;
@@ -1936,10 +1940,11 @@ class spell_darkshore_corpse_soothe : public SpellScriptLoader
             {
                 OnCheckCast += SpellCheckCastFn(spell_darkshore_corpse_soothe_SpellScript::CheckCorpseNotSoothed);
                 OnCast += SpellCastFn(spell_darkshore_corpse_soothe_SpellScript::MarkCorpseSoothed);
-                OnEffectHit += SpellEffectFn(spell_darkshore_corpse_soothe_SpellScript::RelocateSummonDest, EFFECT_0, SPELL_EFFECT_SUMMON);
-                OnEffectHit += SpellEffectFn(spell_darkshore_corpse_soothe_SpellScript::RelocateSummonDest, EFFECT_1, SPELL_EFFECT_SUMMON);
-                OnEffectHit += SpellEffectFn(spell_darkshore_corpse_soothe_SpellScript::HandleQuestCredit, EFFECT_0, SPELL_EFFECT_SUMMON);
-                OnEffectHit += SpellEffectFn(spell_darkshore_corpse_soothe_SpellScript::HandleQuestCredit, EFFECT_1, SPELL_EFFECT_SUMMON);
+                // This script is shared with carrier spells that have no SUMMON
+                // effect (62517/70719). Bind to all hit effects and restrict the
+                // handlers above to the real EFFECT_1 SUMMON on 62518/64306.
+                OnEffectHit += SpellEffectFn(spell_darkshore_corpse_soothe_SpellScript::RelocateSummonDest, EFFECT_ALL, SPELL_EFFECT_ANY);
+                OnEffectHit += SpellEffectFn(spell_darkshore_corpse_soothe_SpellScript::HandleQuestCredit, EFFECT_ALL, SPELL_EFFECT_ANY);
             }
         };
 

@@ -14,10 +14,17 @@ character boost stays on SkyFire's own Boost system, ServiceBoost/premium are no
 ## Database (apply once, manually - NOT part of official sql/updates)
 
 ```sql
-mysql -u root -p123456 auth < sql/custom/battlepay/01_auth_account_points.sql
-mysql -u root -p123456 world < sql/custom/battlepay/02_world_battlepay_tables.sql
-mysql -u root -p123456 world < sql/custom/battlepay/03_world_battlepay_seed.sql
+mysql -u root -p123456 --default-character-set=utf8mb4 auth  < sql/custom/battlepay/01_auth_account_points.sql
+mysql -u root -p123456 --default-character-set=utf8mb4 world < sql/custom/battlepay/02_world_battlepay_tables.sql
+-- current shop data (full store extracted from G:\WOW Sever\548_MOP\world_MOP.sql: 14 groups / 335 products / 336 entries, zhCN included)
+mysql -u root -p123456 --default-character-set=utf8mb4 world < sql/custom/battlepay/07_world_battlepay_worldmop_data.sql
+mysql -u root -p123456 --default-character-set=utf8mb4 world < sql/custom/battlepay/08_world_battlepay_worldmop_locale_zhCN.sql
+mysql -u root -p123456 --default-character-set=utf8mb4 world < sql/custom/battlepay/PORTING/06_world_item_template_custom_21.sql
+-- legacy E dataset (12/169/170) kept for rollback only: PORTING/05_world_battlepay_full_data.sql + 04_world_battlepay_locale_zhCN.sql
+-- 03_world_battlepay_seed.sql is a 5-product smoke test only - do NOT apply on top of 07/08
 ```
+
+Details / regeneration / rollback: see `PORTING/README.md` (sections 3, 6, 10).
 
 ## Enable
 
