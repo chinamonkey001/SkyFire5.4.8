@@ -7,6 +7,15 @@
 #include "Chat.h"
 #include "RBAC.h"
 
+enum AHBotCommandStrings : int32
+{
+    LANG_AHBOT_ITEM_AMOUNT        = 16016,
+    LANG_AHBOT_ITEM_RATIO         = 16017,
+    LANG_AHBOT_CONFIG_RELOADED    = 16018,
+    LANG_AHBOT_STATUS_TOTAL       = 16019,
+    LANG_AHBOT_STATUS_QUALITY     = 16020
+};
+
 class ahbot_commandscript : public CommandScript
 {
 public:
@@ -80,7 +89,7 @@ public:
         sAuctionBot->SetItemsAmount(qVals);
 
         for (int i = 0; i < MAX_AUCTION_QUALITY; ++i)
-            handler->PSendSysMessage("AHBot %s amount: %u", GetQualityName(AuctionQuality(i)), sAuctionBotConfig->GetConfigItemQualityAmount(AuctionQuality(i)));
+            handler->PSendSysMessage(LANG_AHBOT_ITEM_AMOUNT, GetQualityName(AuctionQuality(i)), sAuctionBotConfig->GetConfigItemQualityAmount(AuctionQuality(i)));
 
         return true;
     }
@@ -94,7 +103,7 @@ public:
         uint32 qualityVal = atoi(arg);
 
         sAuctionBot->SetItemsAmountForQuality(Q, qualityVal);
-        handler->PSendSysMessage("AHBot %s amount: %u", GetQualityName(Q), sAuctionBotConfig->GetConfigItemQualityAmount(Q));
+        handler->PSendSysMessage(LANG_AHBOT_ITEM_AMOUNT, GetQualityName(Q), sAuctionBotConfig->GetConfigItemQualityAmount(Q));
         return true;
     }
 
@@ -113,7 +122,7 @@ public:
         sAuctionBot->SetItemsRatio(rVal[0], rVal[1], rVal[2]);
 
         for (int i = 0; i < MAX_AUCTION_HOUSE_TYPE; ++i)
-            handler->PSendSysMessage("AHBot %s ratio: %u", AuctionBotConfig::GetHouseTypeName(AuctionHouseType(i)), sAuctionBotConfig->GetConfigItemAmountRatio(AuctionHouseType(i)));
+            handler->PSendSysMessage(LANG_AHBOT_ITEM_RATIO, AuctionBotConfig::GetHouseTypeName(AuctionHouseType(i)), sAuctionBotConfig->GetConfigItemAmountRatio(AuctionHouseType(i)));
 
         return true;
     }
@@ -127,7 +136,7 @@ public:
         uint32 ratioVal = atoi(arg);
 
         sAuctionBot->SetItemsRatioForHouse(H, ratioVal);
-        handler->PSendSysMessage("AHBot %s ratio: %u", AuctionBotConfig::GetHouseTypeName(H), sAuctionBotConfig->GetConfigItemAmountRatio(H));
+        handler->PSendSysMessage(LANG_AHBOT_ITEM_RATIO, AuctionBotConfig::GetHouseTypeName(H), sAuctionBotConfig->GetConfigItemAmountRatio(H));
         return true;
     }
 
@@ -142,7 +151,7 @@ public:
     static bool HandleAHBotReloadCommand(ChatHandler* handler, char const* /*args*/)
     {
         sAuctionBot->ReloadAllConfig();
-        handler->SendSysMessage("AHBot configuration reloaded.");
+        handler->SendSysMessage(LANG_AHBOT_CONFIG_RELOADED);
         return true;
     }
 
@@ -153,7 +162,7 @@ public:
         AuctionHouseBotStatusInfo statusInfo;
         sAuctionBot->PrepareStatusInfos(statusInfo);
 
-        handler->PSendSysMessage("AHBot items - alliance: %u, horde: %u, neutral: %u, total: %u",
+        handler->PSendSysMessage(LANG_AHBOT_STATUS_TOTAL,
             statusInfo[AUCTION_HOUSE_ALLIANCE].ItemsCount,
             statusInfo[AUCTION_HOUSE_HORDE].ItemsCount,
             statusInfo[AUCTION_HOUSE_NEUTRAL].ItemsCount,
@@ -162,7 +171,7 @@ public:
         if (all)
         {
             for (int i = 0; i < MAX_AUCTION_QUALITY; ++i)
-                handler->PSendSysMessage("AHBot %s - alliance: %u, horde: %u, neutral: %u",
+                handler->PSendSysMessage(LANG_AHBOT_STATUS_QUALITY,
                     GetQualityName(AuctionQuality(i)),
                     statusInfo[AUCTION_HOUSE_ALLIANCE].QualityInfo[i],
                     statusInfo[AUCTION_HOUSE_HORDE].QualityInfo[i],

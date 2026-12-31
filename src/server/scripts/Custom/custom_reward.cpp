@@ -13,6 +13,11 @@
 // Matches BATTLE_PAY_CURRENCY_PRECISION in BattlePayMgr.h (10000 units = 1.00 point)
 static constexpr uint32 BATTLE_PAY_CURRENCY_PRECISION = 10000;
 
+enum PlayedTimeRewardStrings : int32
+{
+    LANG_PLAYED_TIME_REWARD_GRANTED = 15033
+};
+
 class played_time_reward : public PlayerScript
 {
 public:
@@ -39,7 +44,7 @@ public:
         if (!player->IsInWorld() || !sWorld->GetBoolConfig(WorldBoolConfigs::CONFIG_TIME_REWARD_ENABLED))
             return;
 
-        ChatHandler(player->GetSession()).PSendSysMessage("\xE6\xB8\xB8\xE6\x88\x8F\xE6\x97\xB6\xE9\x95\xBF\xE5\xA5\x96\xE5\x8A\xB1\xE5\xB7\xB2\xE5\x8F\x91\xE6\x94\xBE\xE3\x80\x82"); // "游戏时长奖励已发放。"
+        ChatHandler(player->GetSession()).PSendSysMessage(LANG_PLAYED_TIME_REWARD_GRANTED);
 
         if (sWorld->GetBoolConfig(WorldBoolConfigs::CONFIG_TIME_REWARD_ITEM_ENABLED))
         {

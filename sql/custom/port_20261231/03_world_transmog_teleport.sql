@@ -2,8 +2,8 @@
 -- P1 npc_teleport + P2 CustomTransmogrification (world database)
 -- =====================================================================
 
--- 1) SkyFire strings used by CustomTransmogrification (15008-15032)
-DELETE FROM `skyfire_string` WHERE `entry` BETWEEN 15008 AND 15032;
+-- 1) SkyFire strings used by CustomTransmogrification (15008-15032) and played-time reward (15033)
+DELETE FROM `skyfire_string` WHERE `entry` BETWEEN 15008 AND 15033;
 INSERT INTO `skyfire_string` (`entry`, `content_default`) VALUES
 (15008, 'Item transmogrified.'),
 (15009, 'Equipment slot is empty.'),
@@ -31,10 +31,14 @@ INSERT INTO `skyfire_string` (`entry`, `content_default`) VALUES
 (15031, 'Ranged Weapon'),
 (15032, 'Tabard');
 
+INSERT INTO `skyfire_string` (`entry`, `content_default`, `content_loc4`) VALUES
+(15033, 'Played-time reward granted.', '游戏时长奖励已发放。');
+
 -- 2) npc_text used by Transmogrification and Teleport NPCs
-DELETE FROM `npc_text` WHERE `ID` IN (300001, 300002, 300003, 300004, 601083, 601084);
+DELETE FROM `npc_text` WHERE `ID` IN (300000, 300001, 300002, 300003, 300004, 601083, 601084);
 INSERT INTO `npc_text` (`ID`, `text0_0`, `text0_1`) VALUES
-(300001, 'For the Alliance!', 'For the Alliance!'),
+(300000, 'Where would you like to go?', 'Where would you like to go?'),
+(300001, 'For the Alliance! Where would you like to go?', 'For the Alliance! Where would you like to go?'),
 (300002, 'What dungeons do you want to explore?', 'What dungeons do you want to explore?'),
 (300003, 'What raid dungeons do you want to explore?', 'What raid dungeons do you want to explore?'),
 (300004, 'Where would you like to go?', 'Where would you like to go?'),
@@ -59,7 +63,7 @@ INSERT INTO `creature_template`
    `faction_A`, `faction_H`, `npcflag`, `speed_walk`, `speed_run`, `scale`,
    `unit_class`, `unit_flags`, `type`, `AIName`, `MovementType`, `ScriptName`)
 VALUES
-  (190011, 51676, 'Transmogrification', 'Transmogrifier', 0, 90, 90,
+  (190011, 29133, 'Transmogrification', 'Transmogrifier', 0, 90, 90,
    35, 35, 1, 1.0, 1.14286, 1.0,
    1, 512, 7, '', 0, 'npc_transmogrifier')
 ON DUPLICATE KEY UPDATE

@@ -19,11 +19,20 @@ SQL 文件（按库分别执行）
 
 3) world 库：
    mysql ... world < 03_world_transmog_teleport.sql
-   - skyfire_string 15008-15032
-   - npc_text 300001-300004、601083、601084
+   - skyfire_string 15008-15033（默认文本）
+   - npc_text 300000-300004、601083、601084
    - creature_template 190000（Teleport，ScriptName=npc_teleport）
    - creature_template 190011（Transmogrification，ScriptName=npc_transmogrifier）
    - creature 刷新点 GUID 9008001/9008002（暴风城坐标示例，可自行调整或用 GM 命令 .npc add）
+
+4) world 库（多语言补充，需在 03 之后执行）：
+   mysql ... world < 05_world_localization.sql
+   - 补齐 15008-15033 的 content_loc4 中文
+   - 新增 npc_teleport 菜单 15034-15234（content_loc4 中文、content_loc8 俄文）
+   - 新增 npc_teleport 提示 15235-15236
+   - 新增幻化界面文本 16000-16015、AHBot 命令文本 16016-16020
+   - 写入 locales_npc_text（300000-300004、601083、601084）中文
+   - 写入 locales_creature（190000、190011）中文名称与副标题
 
    注意：GUID 190011 已被 world.creature 中另一个 NPC 占用，因此刷新点使用 9008001/9008002。
    如与现有数据冲突，请删除该段并改用游戏内 .npc add 190000 / .npc add 190011。

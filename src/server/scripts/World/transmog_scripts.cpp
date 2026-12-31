@@ -41,6 +41,57 @@ alexkulya: добавить тексты для госсип меню.
 #include "CustomTransmogrification.h"
 #pragma execution_character_set("UTF-8")
 
+enum TransmogGossipStrings : int32
+{
+    LANG_TRANSMOGRIFY_INFO                 = 16000,
+    LANG_TRANSMOGRIFY_MANAGE_SETS          = 16001,
+    LANG_TRANSMOGRIFY_REMOVE_ALL           = 16002,
+    LANG_TRANSMOGRIFY_CONFIRM_REMOVE_ALL   = 16003,
+    LANG_TRANSMOGRIFY_UPDATE_MENU          = 16004,
+    LANG_TRANSMOGRIFY_HOW_SETS_WORK        = 16005,
+    LANG_TRANSMOGRIFY_SAVE_SET             = 16006,
+    LANG_TRANSMOGRIFY_BACK                 = 16007,
+    LANG_TRANSMOGRIFY_USE_SET              = 16008,
+    LANG_TRANSMOGRIFY_CONFIRM_USE_SET      = 16009,
+    LANG_TRANSMOGRIFY_DELETE_SET           = 16010,
+    LANG_TRANSMOGRIFY_CONFIRM_DELETE_SET   = 16011,
+    LANG_TRANSMOGRIFY_INSERT_SET_NAME      = 16012,
+    LANG_TRANSMOGRIFY_CONFIRM_USE_ITEM     = 16013,
+    LANG_TRANSMOGRIFY_REMOVE_ONE           = 16014,
+    LANG_TRANSMOGRIFY_CONFIRM_REMOVE_ONE   = 16015
+};
+
+namespace
+{
+constexpr char const* ICON_BOOK       = "|TInterface/ICONS/INV_Misc_Book_11:26:26:-18:0|t";
+constexpr char const* ICON_SETS       = "|TInterface/RAIDFRAME/UI-RAIDFRAME-MAINASSIST:26:26:-18:0|t";
+constexpr char const* ICON_DISENCHANT = "|TInterface/ICONS/INV_Enchant_Disenchant:26:26:-18:0|t";
+constexpr char const* ICON_UPDATE     = "|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:26:26:-18:0|t";
+constexpr char const* ICON_BACK       = "|TInterface/ICONS/Ability_Spy:26:26:-18:0|t";
+constexpr char const* ICON_STATUE     = "|TInterface/ICONS/INV_Misc_Statue_02:26:26:-18:0|t";
+constexpr char const* ICON_SAVE       = "|TInterface/GuildBankFrame/UI-GuildBankFrame-NewTab:26:26:-18:0|t";
+constexpr char const* ICON_DELETE     = "|TInterface/PaperDollInfoFrame/UI-GearManager-LeaveItem-Opaque:26:26:-18:0|t";
+
+std::string Localized(WorldSession* session, int32 entry)
+{
+    return session->GetSkyFireString(entry);
+}
+
+std::string IconText(char const* icon, std::string const& text)
+{
+    return std::string(icon) + text;
+}
+
+std::string FormatPresetConfirm(std::string const& formatText, std::string const& presetName)
+{
+    std::string result = formatText;
+    size_t pos = result.find("%s");
+    if (pos != std::string::npos)
+        result.replace(pos, 2, presetName);
+    return result;
+}
+}
+
 class npc_transmogrifier : public CreatureScript
 {
 public:
@@ -48,12 +99,10 @@ public:
 
     bool OnGossipHello(Player* player, Creature* creature)
     {
-        bool ru = player->GetSession()->GetSessionDbLocaleIndex() == LOCALE_ruRU;
-
         WorldSession* session = player->GetSession();
 
         if (sTransmogrification->GetEnableTransmogInfo())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/INV_Misc_Book_11:26:26:-18:0|tКак работает трансмогрификация?" : "|TInterface/ICONS/INV_Misc_Book_11:26:26:-18:0|tHow does transmogrification work?", EQUIPMENT_SLOT_END + 9, 0);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_BOOK, Localized(session, LANG_TRANSMOGRIFY_INFO)), EQUIPMENT_SLOT_END + 9, 0);
 
         for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
         {
@@ -68,10 +117,10 @@ public:
 
     #ifdef PRESETS
         if (sTransmogrification->GetEnableSets())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/RAIDFRAME/UI-RAIDFRAME-MAINASSIST:26:26:-18:0|tКомплекты" : "|TInterface/RAIDFRAME/UI-RAIDFRAME-MAINASSIST:26:26:-18:0|tManage sets", EQUIPMENT_SLOT_END + 4, 0);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_SETS, Localized(session, LANG_TRANSMOGRIFY_MANAGE_SETS)), EQUIPMENT_SLOT_END + 4, 0);
     #endif
-        player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/INV_Enchant_Disenchant:26:26:-18:0|t|cffff0000Сбросить все изменения|r" : "|TInterface/ICONS/INV_Enchant_Disenchant:26:26:-18:0|t|cffff0000Remove all transmogrifications|r", EQUIPMENT_SLOT_END + 2, 0, ru ? "Сбросить все изменения внешнего вида надетых на вас вещей?" : "Remove transmogrifications from all equipped items?", 0, false);
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:26:26:-18:0|tОбновить меню" : "|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:26:26:-18:0|tUpdate menu", EQUIPMENT_SLOT_END + 1, 0);
+        player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, IconText(ICON_DISENCHANT, std::string("|cffff0000") + Localized(session, LANG_TRANSMOGRIFY_REMOVE_ALL) + "|r"), EQUIPMENT_SLOT_END + 2, 0, Localized(session, LANG_TRANSMOGRIFY_CONFIRM_REMOVE_ALL), 0, false);
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_UPDATE, Localized(session, LANG_TRANSMOGRIFY_UPDATE_MENU)), EQUIPMENT_SLOT_END + 1, 0);
 
         player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
         return true;
@@ -139,8 +188,6 @@ public:
 #ifdef PRESETS
             case EQUIPMENT_SLOT_END + 4:
             {
-                bool ru = player->GetSession()->GetSessionDbLocaleIndex() == LOCALE_ruRU;
-
                 if (!sTransmogrification->GetEnableSets())
                 {
                     OnGossipHello(player, creature);
@@ -148,14 +195,14 @@ public:
                 }
 
                 if (sTransmogrification->GetEnableSetInfo())
-                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/INV_Misc_Book_11:26:26:-18:0|tКак работать с комплектами?" : "|TInterface/ICONS/INV_Misc_Book_11:26:26:-18:0|tHow do sets work?", EQUIPMENT_SLOT_END + 10, 0);
+                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_BOOK, Localized(session, LANG_TRANSMOGRIFY_HOW_SETS_WORK)), EQUIPMENT_SLOT_END + 10, 0);
 
                 for (Transmogrification::presetIdMap::const_iterator it = sTransmogrification->presetByName[player->GetGUID()].begin(); it != sTransmogrification->presetByName[player->GetGUID()].end(); ++it)
-                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, "|TInterface/ICONS/INV_Misc_Statue_02:26:26:-18:0|t" + it->second, EQUIPMENT_SLOT_END + 6, it->first);
+                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, std::string(ICON_STATUE) + it->second, EQUIPMENT_SLOT_END + 6, it->first);
 
                 if (sTransmogrification->presetByName[player->GetGUID()].size() < sTransmogrification->GetMaxSets())
-                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/GuildBankFrame/UI-GuildBankFrame-NewTab:26:26:-18:0|tСохранить комплект" : "|TInterface/GuildBankFrame/UI-GuildBankFrame-NewTab:26:26:-18:0|tSave set", EQUIPMENT_SLOT_END + 8, 0);
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tНазад..." : "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tBack...", EQUIPMENT_SLOT_END + 1, 0);
+                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_SAVE, Localized(session, LANG_TRANSMOGRIFY_SAVE_SET)), EQUIPMENT_SLOT_END + 8, 0);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_BACK, Localized(session, LANG_TRANSMOGRIFY_BACK)), EQUIPMENT_SLOT_END + 1, 0);
                 player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
             }
             break;
@@ -177,8 +224,6 @@ public:
             break;
             case EQUIPMENT_SLOT_END + 6:
             {
-                bool ru = player->GetSession()->GetSessionDbLocaleIndex() == LOCALE_ruRU;
-
                 if (!sTransmogrification->GetEnableSets())
                 {
                     OnGossipHello(player, creature);
@@ -188,9 +233,10 @@ public:
                 for (Transmogrification::slotMap::const_iterator it = sTransmogrification->presetById[player->GetGUID()][action].begin(); it != sTransmogrification->presetById[player->GetGUID()][action].end(); ++it)
                     player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, sTransmogrification->GetItemIcon(it->second, 26, 26, -18, 0) + sTransmogrification->GetItemLink(it->second, session), sender, action);
 
-                player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/INV_Misc_Statue_02:26:26:-18:0|tНадеть комплект" : "|TInterface/ICONS/INV_Misc_Statue_02:26:26:-18:0|tUse this set", EQUIPMENT_SLOT_END + 5, action, ru ? "После трансмогрификации измененные предметы нельзя будет передать или вернуть торговцу!\n Продолжить?\n\n" : "Using this set for transmogrify will bind transmogrified items to you and make them non-refundable and non-tradeable.\nDo you wish to continue?\n\n" + sTransmogrification->presetByName[player->GetGUID()][action], 0, false);
-                player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/PaperDollInfoFrame/UI-GearManager-LeaveItem-Opaque:26:26:-18:0|tУдалить комплект" : "|TInterface/PaperDollInfoFrame/UI-GearManager-LeaveItem-Opaque:26:26:-18:0|tDelete set", EQUIPMENT_SLOT_END + 7, action, ru ? "Вы точно хотите удалить " : "Are you sure you want to delete " + sTransmogrification->presetByName[player->GetGUID()][action] + "?", 0, false);
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tНазад..." : "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tBack...", EQUIPMENT_SLOT_END + 4, 0);
+                std::string const& presetName = sTransmogrification->presetByName[player->GetGUID()][action];
+                player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, IconText(ICON_STATUE, Localized(session, LANG_TRANSMOGRIFY_USE_SET)), EQUIPMENT_SLOT_END + 5, action, Localized(session, LANG_TRANSMOGRIFY_CONFIRM_USE_SET) + presetName, 0, false);
+                player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, IconText(ICON_DELETE, Localized(session, LANG_TRANSMOGRIFY_DELETE_SET)), EQUIPMENT_SLOT_END + 7, action, FormatPresetConfirm(Localized(session, LANG_TRANSMOGRIFY_CONFIRM_DELETE_SET), presetName), 0, false);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_BACK, Localized(session, LANG_TRANSMOGRIFY_BACK)), EQUIPMENT_SLOT_END + 4, 0);
                 player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
             }
             break;
@@ -212,8 +258,6 @@ public:
             break;
             case EQUIPMENT_SLOT_END + 8:
             {
-                bool ru = player->GetSession()->GetSessionDbLocaleIndex() == LOCALE_ruRU;
-
                 if (!sTransmogrification->GetEnableSets() || sTransmogrification->presetByName[player->GetGUID()].size() >= sTransmogrification->GetMaxSets())
                 {
                     OnGossipHello(player, creature);
@@ -250,25 +294,23 @@ public:
                 }
 
                 if (canSave)
-                    player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/GuildBankFrame/UI-GuildBankFrame-NewTab:26:26:-18:0|tСохранить комплект" : "|TInterface/GuildBankFrame/UI-GuildBankFrame-NewTab:26:26:-18:0|tSave set", 0, 0, ru ? "Введите название комплекта" : "Insert set name", cost*sTransmogrification->GetSetCostModifier() + sTransmogrification->GetSetCopperCost(), true);
+                    player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, IconText(ICON_SAVE, Localized(session, LANG_TRANSMOGRIFY_SAVE_SET)), 0, 0, Localized(session, LANG_TRANSMOGRIFY_INSERT_SET_NAME), cost*sTransmogrification->GetSetCostModifier() + sTransmogrification->GetSetCopperCost(), true);
 
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:26:26:-18:0|tОбновить меню" : "|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:26:26:-18:0|tUpdate menu", sender, action);
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tНазад..." : "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tBack...", EQUIPMENT_SLOT_END + 4, 0);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_UPDATE, Localized(session, LANG_TRANSMOGRIFY_UPDATE_MENU)), sender, action);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_BACK, Localized(session, LANG_TRANSMOGRIFY_BACK)), EQUIPMENT_SLOT_END + 4, 0);
                 player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
             }
             break;
             case EQUIPMENT_SLOT_END + 10:
             {
-                bool ru = player->GetSession()->GetSessionDbLocaleIndex() == LOCALE_ruRU;
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tНазад..." : "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tBack...", EQUIPMENT_SLOT_END + 4, 0);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_BACK, Localized(session, LANG_TRANSMOGRIFY_BACK)), EQUIPMENT_SLOT_END + 4, 0);
                 player->SEND_GOSSIP_MENU(sTransmogrification->GetSetNpcText(), creature->GetGUID());
             }
             break;
 #endif
             case EQUIPMENT_SLOT_END + 9:
             {
-                bool ru = player->GetSession()->GetSessionDbLocaleIndex() == LOCALE_ruRU;
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tНазад..." : "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tBack...", EQUIPMENT_SLOT_END + 1, 0);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_BACK, Localized(session, LANG_TRANSMOGRIFY_BACK)), EQUIPMENT_SLOT_END + 1, 0);
                 player->SEND_GOSSIP_MENU(sTransmogrification->GetTransmogNpcText(), creature->GetGUID());
             }
             break;
@@ -386,8 +428,6 @@ public:
 
     void ShowTransmogItems(Player* player, Creature* creature, uint8 slot)
     {
-        bool ru = player->GetSession()->GetSessionDbLocaleIndex() == LOCALE_ruRU;
-
         WorldSession* session = player->GetSession();
         Item* oldItem = player->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
 
@@ -421,7 +461,7 @@ public:
 
                 ++limit;
 
-                player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, sTransmogrification->GetItemIcon(newItem->GetEntry(), 26, 26, -18, 0) + sTransmogrification->GetItemLink(newItem, session), slot, newItem->GetGUIDLow(), ru ? "После трансмогрификации предмет нельзя будет передать или вернуть торговцу!\n Продолжить? \n\n" : "Using this item for transmogrify will bind it to you and make it non-refundable and non-tradeable.\nDo you wish to continue?\n\n" + sTransmogrification->GetItemIcon(newItem->GetEntry(), 30, 30, -15, -10) + sTransmogrification->GetItemLink(newItem, session) + ss.str(), price, false);
+                player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, sTransmogrification->GetItemIcon(newItem->GetEntry(), 26, 26, -18, 0) + sTransmogrification->GetItemLink(newItem, session), slot, newItem->GetGUIDLow(), Localized(session, LANG_TRANSMOGRIFY_CONFIRM_USE_ITEM) + sTransmogrification->GetItemIcon(newItem->GetEntry(), 30, 30, -15, -10) + sTransmogrification->GetItemLink(newItem, session) + ss.str(), price, false);
             }
 
             for (uint8 i = INVENTORY_SLOT_BAG_START; i < INVENTORY_SLOT_BAG_END; ++i)
@@ -448,14 +488,14 @@ public:
                         continue;
 
                     ++limit;
-                    player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, sTransmogrification->GetItemIcon(newItem->GetEntry(), 26, 26, -18, 0) + sTransmogrification->GetItemLink(newItem, session), slot, newItem->GetGUIDLow(), ru ? "После трансмогрификации предмет нельзя будет передать или вернуть торговцу!\n Продолжить? \n\n" : "Using this item for transmogrify will bind it to you and make it non-refundable and non-tradeable.\nDo you wish to continue?\n\n" + sTransmogrification->GetItemIcon(newItem->GetEntry(), 30, 30, -15, -10) + sTransmogrification->GetItemLink(newItem, session) + ss.str(), price, false);
+                    player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, sTransmogrification->GetItemIcon(newItem->GetEntry(), 26, 26, -18, 0) + sTransmogrification->GetItemLink(newItem, session), slot, newItem->GetGUIDLow(), Localized(session, LANG_TRANSMOGRIFY_CONFIRM_USE_ITEM) + sTransmogrification->GetItemIcon(newItem->GetEntry(), 30, 30, -15, -10) + sTransmogrification->GetItemLink(newItem, session) + ss.str(), price, false);
                 }
             }
         }
 
-        player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/INV_Enchant_Disenchant:26:26:-18:0|tОтменить трансмогрификацию" : "|TInterface/ICONS/INV_Enchant_Disenchant:26:26:-18:0|tRemove transmogrification", EQUIPMENT_SLOT_END + 3, slot, ru ? "Отменить трансмогрификацию с данного предмета?" : "Remove transmogrification from the slot?", 0, false);
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:26:26:-18:0|tОбновить меню" : "|TInterface/PaperDollInfoFrame/UI-GearManager-Undo:26:26:-18:0|tUpdate menu", EQUIPMENT_SLOT_END, slot);
-        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, ru ? "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tНазад..." : "|TInterface/ICONS/Ability_Spy:26:26:-18:0|tBack...", EQUIPMENT_SLOT_END + 1, 0);
+        player->ADD_GOSSIP_ITEM_EXTENDED(GOSSIP_ICON_MONEY_BAG, IconText(ICON_DISENCHANT, Localized(session, LANG_TRANSMOGRIFY_REMOVE_ONE)), EQUIPMENT_SLOT_END + 3, slot, Localized(session, LANG_TRANSMOGRIFY_CONFIRM_REMOVE_ONE), 0, false);
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_UPDATE, Localized(session, LANG_TRANSMOGRIFY_UPDATE_MENU)), EQUIPMENT_SLOT_END, slot);
+        player->ADD_GOSSIP_ITEM(GOSSIP_ICON_MONEY_BAG, IconText(ICON_BACK, Localized(session, LANG_TRANSMOGRIFY_BACK)), EQUIPMENT_SLOT_END + 1, 0);
         player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
     }
 };
