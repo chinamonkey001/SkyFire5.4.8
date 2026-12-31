@@ -10,6 +10,9 @@
 #include "World.h"
 #include <unordered_map>
 
+// Matches BATTLE_PAY_CURRENCY_PRECISION in BattlePayMgr.h (10000 units = 1.00 point)
+static constexpr uint32 BATTLE_PAY_CURRENCY_PRECISION = 10000;
+
 class played_time_reward : public PlayerScript
 {
 public:
@@ -47,7 +50,9 @@ public:
         else
         {
             PreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_UPD_BATTLEPAY_INCREMENT_DONATE_POINTS);
-            stmt->setUInt32(0, sWorld->getIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_VP_COUNT));
+            // account.dp uses Battle Pay precision (10000 units = 1.00 point)
+            uint32 points = sWorld->getIntConfig(WorldIntConfigs::CONFIG_TIME_REWARD_VP_COUNT) * uint32(BATTLE_PAY_CURRENCY_PRECISION);
+            stmt->setUInt32(0, points);
             stmt->setUInt32(1, player->GetSession()->GetAccountId());
             LoginDatabase.Execute(stmt);
         }
