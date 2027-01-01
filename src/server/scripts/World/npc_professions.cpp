@@ -48,45 +48,39 @@ there is no difference here (except that default text is chosen with `gameobject
 /*###
 # gossip item and box texts
 ###*/
-
-#define GOSSIP_LEARN_POTION         "Please teach me how to become a Master of Potions, Lauranna"
-#define GOSSIP_UNLEARN_POTION       "I wish to unlearn Potion Mastery"
-#define GOSSIP_LEARN_TRANSMUTE      "Please teach me how to become a Master of Transmutations, Zarevhi"
-#define GOSSIP_UNLEARN_TRANSMUTE    "I wish to unlearn Transmutation Mastery"
-#define GOSSIP_LEARN_ELIXIR         "Please teach me how to become a Master of Elixirs, Lorokeem"
-#define GOSSIP_UNLEARN_ELIXIR       "I wish to unlearn Elixir Mastery"
+#define GOSSIP_LEARN_POTION player->GetSession()->GetSkyFireString(20173)
+#define GOSSIP_UNLEARN_POTION player->GetSession()->GetSkyFireString(20136)
+#define GOSSIP_LEARN_TRANSMUTE player->GetSession()->GetSkyFireString(20174)
+#define GOSSIP_UNLEARN_TRANSMUTE player->GetSession()->GetSkyFireString(20140)
+#define GOSSIP_LEARN_ELIXIR player->GetSession()->GetSkyFireString(20172)
+#define GOSSIP_UNLEARN_ELIXIR player->GetSession()->GetSkyFireString(20133)
 
 #define BOX_UNLEARN_ALCHEMY_SPEC    "Do you really want to unlearn your alchemy specialty and lose all associated recipes? \n Cost: "
-
-#define GOSSIP_WEAPON_LEARN         "Please teach me how to become a Weaponsmith"
-#define GOSSIP_WEAPON_UNLEARN       "I wish to unlearn the art of Weaponsmithing"
-#define GOSSIP_ARMOR_LEARN          "Please teach me how to become a Armorsmith"
-#define GOSSIP_ARMOR_UNLEARN        "I wish to unlearn the art of Armorsmithing"
-
-#define GOSSIP_UNLEARN_SMITH_SPEC   "I wish to unlearn my blacksmith specialty"
+#define GOSSIP_WEAPON_LEARN player->GetSession()->GetSkyFireString(20179)
+#define GOSSIP_WEAPON_UNLEARN player->GetSession()->GetSkyFireString(20146)
+#define GOSSIP_ARMOR_LEARN player->GetSession()->GetSkyFireString(20169)
+#define GOSSIP_ARMOR_UNLEARN player->GetSession()->GetSkyFireString(20145)
+#define GOSSIP_UNLEARN_SMITH_SPEC player->GetSession()->GetSkyFireString(20142)
 #define BOX_UNLEARN_ARMORORWEAPON   "Do you really want to unlearn your blacksmith specialty and lose all associated recipes? \n Cost: "
-
-#define GOSSIP_LEARN_HAMMER         "Please teach me how to become a Hammersmith, Lilith"
-#define GOSSIP_UNLEARN_HAMMER       "I wish to unlearn Hammersmithing"
-#define GOSSIP_LEARN_AXE            "Please teach me how to become a Axesmith, Kilram"
-#define GOSSIP_UNLEARN_AXE          "I wish to unlearn Axesmithing"
-#define GOSSIP_LEARN_SWORD          "Please teach me how to become a Swordsmith, Seril"
-#define GOSSIP_UNLEARN_SWORD        "I wish to unlearn Swordsmithing"
+#define GOSSIP_LEARN_HAMMER player->GetSession()->GetSkyFireString(20171)
+#define GOSSIP_UNLEARN_HAMMER player->GetSession()->GetSkyFireString(20134)
+#define GOSSIP_LEARN_AXE player->GetSession()->GetSkyFireString(20170)
+#define GOSSIP_UNLEARN_AXE player->GetSession()->GetSkyFireString(20130)
+#define GOSSIP_LEARN_SWORD player->GetSession()->GetSkyFireString(20178)
+#define GOSSIP_UNLEARN_SWORD player->GetSession()->GetSkyFireString(20139)
 
 #define BOX_UNLEARN_WEAPON_SPEC     "Do you really want to unlearn your weaponsmith specialty and lose all associated recipes? \n Cost: "
-
-#define GOSSIP_UNLEARN_DRAGON       "I wish to unlearn Dragonscale Leatherworking"
-#define GOSSIP_UNLEARN_ELEMENTAL    "I wish to unlearn Elemental Leatherworking"
-#define GOSSIP_UNLEARN_TRIBAL       "I wish to unlearn Tribal Leatherworking"
+#define GOSSIP_UNLEARN_DRAGON player->GetSession()->GetSkyFireString(20131)
+#define GOSSIP_UNLEARN_ELEMENTAL player->GetSession()->GetSkyFireString(20132)
+#define GOSSIP_UNLEARN_TRIBAL player->GetSession()->GetSkyFireString(20141)
 
 #define BOX_UNLEARN_LEATHER_SPEC    "Do you really want to unlearn your leatherworking specialty and lose all associated recipes? \n Cost: "
-
-#define GOSSIP_LEARN_SPELLFIRE      "Please teach me how to become a Spellcloth tailor"
-#define GOSSIP_UNLEARN_SPELLFIRE    "I wish to unlearn Spellfire Tailoring"
-#define GOSSIP_LEARN_MOONCLOTH      "Please teach me how to become a Mooncloth tailor"
-#define GOSSIP_UNLEARN_MOONCLOTH    "I wish to unlearn Mooncloth Tailoring"
-#define GOSSIP_LEARN_SHADOWEAVE     "Please teach me how to become a Shadoweave tailor"
-#define GOSSIP_UNLEARN_SHADOWEAVE   "I wish to unlearn Shadoweave Tailoring"
+#define GOSSIP_LEARN_SPELLFIRE player->GetSession()->GetSkyFireString(20177)
+#define GOSSIP_UNLEARN_SPELLFIRE player->GetSession()->GetSkyFireString(20138)
+#define GOSSIP_LEARN_MOONCLOTH player->GetSession()->GetSkyFireString(20175)
+#define GOSSIP_UNLEARN_MOONCLOTH player->GetSession()->GetSkyFireString(20135)
+#define GOSSIP_LEARN_SHADOWEAVE player->GetSession()->GetSkyFireString(20176)
+#define GOSSIP_UNLEARN_SHADOWEAVE player->GetSession()->GetSkyFireString(20137)
 
 #define BOX_UNLEARN_TAILOR_SPEC     "Do you really want to unlearn your tailoring specialty and lose all associated recipes? \n Cost: "
 
@@ -375,10 +369,10 @@ public:
             player->PrepareQuestMenu(creature->GetGUID());
 
         if (creature->IsVendor())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, GOSSIP_TEXT_BROWSE_GOODS, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, player->GetSession()->GetSkyFireString(20150), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
 
         if (creature->IsTrainer())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, GOSSIP_TEXT_TRAIN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, player->GetSession()->GetSkyFireString(20201), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
 
         if (player->HasSkill(SKILL_ALCHEMY) && player->GetBaseSkillValue(SKILL_ALCHEMY) >= 350 && player->getLevel() > 67)
         {
@@ -540,10 +534,10 @@ public:
             player->PrepareQuestMenu(creature->GetGUID());
 
         if (creature->IsVendor())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, GOSSIP_TEXT_BROWSE_GOODS, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, player->GetSession()->GetSkyFireString(20150), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
 
         if (creature->IsTrainer())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, GOSSIP_TEXT_TRAIN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, player->GetSession()->GetSkyFireString(20201), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
 
         uint32 creatureId = creature->GetEntry();
         //WEAPONSMITH & ARMORSMITH
@@ -771,10 +765,9 @@ enum EngineeringTrinkets
     SPELL_TO_AREA52             = 36954,
     SPELL_TO_TOSHLEY            = 36955,
 };
-
-#define GOSSIP_ITEM_ZAP         "This Dimensional Imploder sounds dangerous! How can I make one?"
-#define GOSSIP_ITEM_JHORDY      "I must build a beacon for this marvelous device!"
-#define GOSSIP_ITEM_KABLAM      "[PH] Unknown"
+#define GOSSIP_ITEM_ZAP player->GetSession()->GetSkyFireString(20199)
+#define GOSSIP_ITEM_JHORDY player->GetSession()->GetSkyFireString(20126)
+#define GOSSIP_ITEM_KABLAM player->GetSession()->GetSkyFireString(20210)
 
 class npc_engineering_tele_trinket : public CreatureScript
 {
@@ -879,10 +872,10 @@ public:
             player->PrepareQuestMenu(creature->GetGUID());
 
         if (creature->IsVendor())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, GOSSIP_TEXT_BROWSE_GOODS, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, player->GetSession()->GetSkyFireString(20150), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
 
         if (creature->IsTrainer())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, GOSSIP_TEXT_TRAIN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, player->GetSession()->GetSkyFireString(20201), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
 
         if (player->HasSkill(SKILL_LEATHERWORKING) && player->GetBaseSkillValue(SKILL_LEATHERWORKING) >= 250 && player->getLevel() > 49)
         {
@@ -1002,10 +995,10 @@ public:
             player->PrepareQuestMenu(creature->GetGUID());
 
         if (creature->IsVendor())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, GOSSIP_TEXT_BROWSE_GOODS, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, player->GetSession()->GetSkyFireString(20150), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
 
         if (creature->IsTrainer())
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, GOSSIP_TEXT_TRAIN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, player->GetSession()->GetSkyFireString(20201), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
 
                                                                 //TAILORING SPEC
         if (player->HasSkill(SKILL_TAILORING) && player->GetBaseSkillValue(SKILL_TAILORING) >= 350 && player->getLevel() > 59)

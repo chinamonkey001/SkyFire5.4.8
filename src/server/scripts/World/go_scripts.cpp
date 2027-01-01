@@ -418,7 +418,7 @@ enum DalaranCrystal
     QUEST_TELE_CRYSTAL_FLAG     = 12845
 };
 
-#define GO_TELE_TO_DALARAN_CRYSTAL_FAILED   "This teleport crystal cannot be used until the teleport crystal in Dalaran has been used at least once."
+#define GO_TELE_TO_DALARAN_CRYSTAL_FAILED player->GetSession()->GetSkyFireString(20200)
 
 class go_tele_to_dalaran_crystal : public GameObjectScript
 {
@@ -460,9 +460,9 @@ public:
 
 #define GOSSIP_FEL_CRYSTALFORGE_TEXT 31000
 #define GOSSIP_FEL_CRYSTALFORGE_ITEM_TEXT_RETURN 31001
-#define GOSSIP_FEL_CRYSTALFORGE_ITEM_1 "Purchase 1 Unstable Flask of the Beast for the cost of 10 Apexis Shards"
-#define GOSSIP_FEL_CRYSTALFORGE_ITEM_5 "Purchase 5 Unstable Flask of the Beast for the cost of 50 Apexis Shards"
-#define GOSSIP_FEL_CRYSTALFORGE_ITEM_RETURN "Use the fel crystalforge to make another purchase."
+#define GOSSIP_FEL_CRYSTALFORGE_ITEM_1 player->GetSession()->GetSkyFireString(20180)
+#define GOSSIP_FEL_CRYSTALFORGE_ITEM_5 player->GetSession()->GetSkyFireString(20182)
+#define GOSSIP_FEL_CRYSTALFORGE_ITEM_RETURN player->GetSession()->GetSkyFireString(20205)
 
 enum FelCrystalforge
 {
@@ -519,9 +519,9 @@ public:
 
 #define GOSSIP_BASHIR_CRYSTALFORGE_TEXT 31100
 #define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_TEXT_RETURN 31101
-#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_1 "Purchase 1 Unstable Flask of the Sorcerer for the cost of 10 Apexis Shards"
-#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_5 "Purchase 5 Unstable Flask of the Sorcerer for the cost of 50 Apexis Shards"
-#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_RETURN "Use the bashir crystalforge to make another purchase."
+#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_1 player->GetSession()->GetSkyFireString(20181)
+#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_5 player->GetSession()->GetSkyFireString(20183)
+#define GOSSIP_BASHIR_CRYSTALFORGE_ITEM_RETURN player->GetSession()->GetSkyFireString(20204)
 
 enum BashirCrystalforge
 {
@@ -936,9 +936,8 @@ public:
 /*######
 ## go_amberpine_outhouse
 ######*/
-
-#define GOSSIP_USE_OUTHOUSE "Use the outhouse."
-#define GO_ANDERHOLS_SLIDER_CIDER_NOT_FOUND "Quest item Anderhol's Slider Cider not found."
+#define GOSSIP_USE_OUTHOUSE player->GetSession()->GetSkyFireString(20206)
+#define GO_ANDERHOLS_SLIDER_CIDER_NOT_FOUND player->GetSession()->GetSkyFireString(20185)
 
 enum AmberpineOuthouse
 {

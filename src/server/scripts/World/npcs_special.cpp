@@ -268,8 +268,7 @@ enum LunaclawSpirit
     TEXT_ID_DEFAULT         = 4714,
     TEXT_ID_PROGRESS        = 4715
 };
-
-#define GOSSIP_ITEM_GRANT   "You have thought well, spirit. I ask you to grant me the strength of your body and the strength of your heart."
+#define GOSSIP_ITEM_GRANT player->GetSession()->GetSkyFireString(20209)
 
 class npc_lunaclaw_spirit : public CreatureScript
 {
@@ -1211,7 +1210,7 @@ public:
         if (canBuy)
         {
             if (creature->IsVendor())
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, GOSSIP_TEXT_BROWSE_GOODS, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_VENDOR, player->GetSession()->GetSkyFireString(20150), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRADE);
             player->SEND_GOSSIP_MENU(player->GetGossipTextId(creature), creature->GetGUID());
         }
         return true;
@@ -1230,11 +1229,10 @@ public:
 /*######
 ## npc_rogue_trainer
 ######*/
-
-#define GOSSIP_HELLO_ROGUE1 "I wish to unlearn my talents"
-#define GOSSIP_HELLO_ROGUE2 "<Take the letter>"
-#define GOSSIP_HELLO_ROGUE3 "Purchase a Dual Talent Specialization."
-#define GOSSIP_HELLO_ROGUE4 "I wish to unlearn my specialization"
+#define GOSSIP_HELLO_ROGUE1 player->GetSession()->GetSkyFireString(20144)
+#define GOSSIP_HELLO_ROGUE2 player->GetSession()->GetSkyFireString(20106)
+#define GOSSIP_HELLO_ROGUE3 player->GetSession()->GetSkyFireString(20184)
+#define GOSSIP_HELLO_ROGUE4 player->GetSession()->GetSkyFireString(20143)
 
 class npc_rogue_trainer : public CreatureScript
 {
@@ -1247,7 +1245,7 @@ public:
             player->PrepareQuestMenu(creature->GetGUID());
 
         if (creature->IsTrainer() && player->getClass() == CLASS_ROGUE)
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, GOSSIP_TEXT_TRAIN, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, player->GetSession()->GetSkyFireString(20201), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_TRAIN);
 
         if (player->getClass() == CLASS_ROGUE)
             player->ADD_GOSSIP_ITEM(GOSSIP_ICON_TRAINER, GOSSIP_HELLO_ROGUE1, GOSSIP_SENDER_MAIN, GOSSIP_OPTION_UNLEARNTALENTS);
@@ -1340,25 +1338,24 @@ enum Sayge
     SPELL_AGI      = 23736, // agi
     SPELL_FORTUNE  = 23765  // faire fortune
 };
-
-#define GOSSIP_HELLO_SAYGE          "Yes"
-#define GOSSIP_SENDACTION_SAYGE1    "Slay the Man"
-#define GOSSIP_SENDACTION_SAYGE2    "Turn him over to liege"
-#define GOSSIP_SENDACTION_SAYGE3    "Confiscate the corn"
-#define GOSSIP_SENDACTION_SAYGE4    "Let him go and have the corn"
-#define GOSSIP_SENDACTION_SAYGE5    "Execute your friend painfully"
-#define GOSSIP_SENDACTION_SAYGE6    "Execute your friend painlessly"
-#define GOSSIP_SENDACTION_SAYGE7    "Let your friend go"
-#define GOSSIP_SENDACTION_SAYGE8    "Confront the diplomat"
-#define GOSSIP_SENDACTION_SAYGE9    "Show not so quiet defiance"
-#define GOSSIP_SENDACTION_SAYGE10   "Remain quiet"
-#define GOSSIP_SENDACTION_SAYGE11   "Speak against your brother openly"
-#define GOSSIP_SENDACTION_SAYGE12   "Help your brother in"
-#define GOSSIP_SENDACTION_SAYGE13   "Keep your brother out without letting him know"
-#define GOSSIP_SENDACTION_SAYGE14   "Take credit, keep gold"
-#define GOSSIP_SENDACTION_SAYGE15   "Take credit, share the gold"
-#define GOSSIP_SENDACTION_SAYGE16   "Let the knight take credit"
-#define GOSSIP_SENDACTION_SAYGE17   "Thanks"
+#define GOSSIP_HELLO_SAYGE player->GetSession()->GetSkyFireString(20207)
+#define GOSSIP_SENDACTION_SAYGE1 player->GetSession()->GetSkyFireString(20189)
+#define GOSSIP_SENDACTION_SAYGE2 player->GetSession()->GetSkyFireString(20202)
+#define GOSSIP_SENDACTION_SAYGE3 player->GetSession()->GetSkyFireString(20109)
+#define GOSSIP_SENDACTION_SAYGE4 player->GetSession()->GetSkyFireString(20165)
+#define GOSSIP_SENDACTION_SAYGE5 player->GetSession()->GetSkyFireString(20112)
+#define GOSSIP_SENDACTION_SAYGE6 player->GetSession()->GetSkyFireString(20113)
+#define GOSSIP_SENDACTION_SAYGE7 player->GetSession()->GetSkyFireString(20167)
+#define GOSSIP_SENDACTION_SAYGE8 player->GetSession()->GetSkyFireString(20110)
+#define GOSSIP_SENDACTION_SAYGE9 player->GetSession()->GetSkyFireString(20188)
+#define GOSSIP_SENDACTION_SAYGE10 player->GetSession()->GetSkyFireString(20186)
+#define GOSSIP_SENDACTION_SAYGE11 player->GetSession()->GetSkyFireString(20190)
+#define GOSSIP_SENDACTION_SAYGE12 player->GetSession()->GetSkyFireString(20122)
+#define GOSSIP_SENDACTION_SAYGE13 player->GetSession()->GetSkyFireString(20164)
+#define GOSSIP_SENDACTION_SAYGE14 player->GetSession()->GetSkyFireString(20193)
+#define GOSSIP_SENDACTION_SAYGE15 player->GetSession()->GetSkyFireString(20194)
+#define GOSSIP_SENDACTION_SAYGE16 player->GetSession()->GetSkyFireString(20166)
+#define GOSSIP_SENDACTION_SAYGE17 player->GetSession()->GetSkyFireString(20198)
 
 class npc_sayge : public CreatureScript
 {
@@ -1703,13 +1700,12 @@ public:
 /*######
 # npc_wormhole
 ######*/
-
-#define GOSSIP_ENGINEERING1   "Borean Tundra"
-#define GOSSIP_ENGINEERING2   "Howling Fjord"
-#define GOSSIP_ENGINEERING3   "Sholazar Basin"
-#define GOSSIP_ENGINEERING4   "Icecrown"
-#define GOSSIP_ENGINEERING5   "Storm Peaks"
-#define GOSSIP_ENGINEERING6   "Underground..."
+#define GOSSIP_ENGINEERING1 player->GetSession()->GetSkyFireString(20107)
+#define GOSSIP_ENGINEERING2 player->GetSession()->GetSkyFireString(20123)
+#define GOSSIP_ENGINEERING3 player->GetSession()->GetSkyFireString(20187)
+#define GOSSIP_ENGINEERING4 player->GetSession()->GetSkyFireString(20162)
+#define GOSSIP_ENGINEERING5 player->GetSession()->GetSkyFireString(20192)
+#define GOSSIP_ENGINEERING6 player->GetSession()->GetSkyFireString(20203)
 
 enum WormholeSpells
 {
@@ -1918,16 +1914,15 @@ enum LockSmith
     SPELL_VIOLET_HOLD_KEY                 = 67253,
     SPELL_ESSENCE_INFUSED_MOONSTONE       = 40173,
 };
-
-#define GOSSIP_LOST_ARCATRAZ_KEY                "I've lost my key to the Arcatraz."
-#define GOSSIP_LOST_SHADOWFORGE_KEY             "I've lost my key to the Blackrock Depths."
-#define GOSSIP_LOST_SKELETON_KEY                "I've lost my key to the Scholomance."
-#define GOSSIP_LOST_SHATTERED_HALLS_KEY         "I've lost my key to the Shattered Halls."
-#define GOSSIP_LOST_THE_MASTERS_KEY             "I've lost my key to the Karazhan."
-#define GOSSIP_LOST_VIOLET_HOLD_KEY             "I've lost my key to the Violet Hold."
-#define GOSSIP_LOST_ESSENCE_INFUSED_MOONSTONE   "I've lost my Essence-Infused Moonstone."
-#define GOSSIP_LOST_KEY_TO_THE_FOCUSING_IRIS    "I've lost my Key to the Focusing Iris."
-#define GOSSIP_LOST_HC_KEY_TO_THE_FOCUSING_IRIS "I've lost my Heroic Key to the Focusing Iris."
+#define GOSSIP_LOST_ARCATRAZ_KEY player->GetSession()->GetSkyFireString(20156)
+#define GOSSIP_LOST_SHADOWFORGE_KEY player->GetSession()->GetSkyFireString(20157)
+#define GOSSIP_LOST_SKELETON_KEY player->GetSession()->GetSkyFireString(20159)
+#define GOSSIP_LOST_SHATTERED_HALLS_KEY player->GetSession()->GetSkyFireString(20160)
+#define GOSSIP_LOST_THE_MASTERS_KEY player->GetSession()->GetSkyFireString(20158)
+#define GOSSIP_LOST_VIOLET_HOLD_KEY player->GetSession()->GetSkyFireString(20161)
+#define GOSSIP_LOST_ESSENCE_INFUSED_MOONSTONE player->GetSession()->GetSkyFireString(20153)
+#define GOSSIP_LOST_KEY_TO_THE_FOCUSING_IRIS player->GetSession()->GetSkyFireString(20155)
+#define GOSSIP_LOST_HC_KEY_TO_THE_FOCUSING_IRIS player->GetSession()->GetSkyFireString(20154)
 
 class npc_locksmith : public CreatureScript
 {
@@ -2031,8 +2026,8 @@ public:
 
 #define EXP_COST                100000 //10 00 00 copper (10golds)
 #define GOSSIP_TEXT_EXP         14736
-#define GOSSIP_XP_OFF           "I no longer wish to gain experience."
-#define GOSSIP_XP_ON            "I wish to start gaining experience again."
+#define GOSSIP_XP_OFF player->GetSession()->GetSkyFireString(20128)
+#define GOSSIP_XP_ON player->GetSession()->GetSkyFireString(20129)
 
 class npc_experience : public CreatureScript
 {
@@ -2470,7 +2465,7 @@ public:
 };
 
 #define GOSSIP_TEXT_EXP           14736
-#define GOSSIP_CHOOSE_FACTION     "I would like to choose my faction"
+#define GOSSIP_CHOOSE_FACTION player->GetSession()->GetSkyFireString(20147)
 
 class npc_Spirit_of_Master_Shang_Xi : public CreatureScript
 {

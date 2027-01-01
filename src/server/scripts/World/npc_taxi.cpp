@@ -16,36 +16,35 @@ EndScriptData
 #include "ScriptedGossip.h"
 #include "Player.h"
 #include "WorldSession.h"
-
-#define GOSSIP_SUSURRUS         "I am ready."
-#define GOSSIP_NETHER_DRAKE     "I'm ready to fly! Take me up, dragon!"
-#define GOSSIP_BRAZEN           "I am ready to go to Durnholde Keep."
-#define GOSSIP_IRONWING         "I'd like to take a flight around Stormwind Harbor."
-#define GOSSIP_DABIREE1         "Fly me to Murketh and Shaadraz Gateways"
-#define GOSSIP_DABIREE2         "Fly me to Shatter Point"
-#define GOSSIP_WINDBELLOW1      "Fly me to The Abyssal Shelf"
-#define GOSSIP_WINDBELLOW2      "Fly me to Honor Point"
-#define GOSSIP_BRACK1           "Fly me to Murketh and Shaadraz Gateways"
-#define GOSSIP_BRACK2           "Fly me to The Abyssal Shelf"
-#define GOSSIP_BRACK3           "Fly me to Spinebreaker Post"
-#define GOSSIP_IRENA            "Fly me to Skettis please"
-#define GOSSIP_CLOUDBREAKER1    "Speaking of action, I've been ordered to undertake an air strike."
-#define GOSSIP_CLOUDBREAKER2    "I need to intercept the Dawnblade reinforcements."
-#define GOSSIP_DRAGONHAWK       "<Ride the dragonhawk to Sun's Reach>"
-#define GOSSIP_VERONIA          "Fly me to Manaforge Coruu please"
-#define GOSSIP_DEESAK           "Fly me to Ogri'la please"
-#define GOSSIP_AFRASASTRASZ1    "I would like to take a flight to the ground, Lord Of Afrasastrasz."
-#define GOSSIP_AFRASASTRASZ2    "My Lord, I must go to the upper floor of the temple."
-#define GOSSIP_TARIOLSTRASZ1    "My Lord, I must go to the upper floor of the temple."
-#define GOSSIP_TARIOLSTRASZ2    "Can you spare a drake to travel to Lord Of Afrasastrasz, in the middle of the temple?"
-#define GOSSIP_TORASTRASZA1     "I would like to see Lord Of Afrasastrasz, in the middle of the temple."
-#define GOSSIP_TORASTRASZA2     "Yes, Please. I would like to return to the ground floor of the temple."
-#define GOSSIP_CRIMSONWING      "<Ride the gryphons to Survey Alcaz Island>"
-#define GOSSIP_THRICESTAR1      "Do you think I could take a ride on one of those flying machines?"
-#define GOSSIP_THRICESTAR2      "Kara, I need to be flown out the Dens of Dying to find Bixie."
-#define GOSSIP_WILLIAMKEILAR1   "Take me to Northpass Tower."
-#define GOSSIP_WILLIAMKEILAR2   "Take me to Eastwall Tower."
-#define GOSSIP_WILLIAMKEILAR3   "Take me to Crown Guard Tower."
+#define GOSSIP_SUSURRUS player->GetSession()->GetSkyFireString(20125)
+#define GOSSIP_NETHER_DRAKE player->GetSession()->GetSkyFireString(20152)
+#define GOSSIP_BRAZEN player->GetSession()->GetSkyFireString(20124)
+#define GOSSIP_IRONWING player->GetSession()->GetSkyFireString(20151)
+#define GOSSIP_DABIREE1 player->GetSession()->GetSkyFireString(20116)
+#define GOSSIP_DABIREE2 player->GetSession()->GetSkyFireString(20118)
+#define GOSSIP_WINDBELLOW1 player->GetSession()->GetSkyFireString(20121)
+#define GOSSIP_WINDBELLOW2 player->GetSession()->GetSkyFireString(20114)
+#define GOSSIP_BRACK1 player->GetSession()->GetSkyFireString(20116)
+#define GOSSIP_BRACK2 player->GetSession()->GetSkyFireString(20121)
+#define GOSSIP_BRACK3 player->GetSession()->GetSkyFireString(20120)
+#define GOSSIP_IRENA player->GetSession()->GetSkyFireString(20119)
+#define GOSSIP_CLOUDBREAKER1 player->GetSession()->GetSkyFireString(20191)
+#define GOSSIP_CLOUDBREAKER2 player->GetSession()->GetSkyFireString(20127)
+#define GOSSIP_DRAGONHAWK player->GetSession()->GetSkyFireString(20104)
+#define GOSSIP_VERONIA player->GetSession()->GetSkyFireString(20115)
+#define GOSSIP_DEESAK player->GetSession()->GetSkyFireString(20117)
+#define GOSSIP_AFRASASTRASZ1 player->GetSession()->GetSkyFireString(20149)
+#define GOSSIP_AFRASASTRASZ2 player->GetSession()->GetSkyFireString(20168)
+#define GOSSIP_TARIOLSTRASZ1 player->GetSession()->GetSkyFireString(20168)
+#define GOSSIP_TARIOLSTRASZ2 player->GetSession()->GetSkyFireString(20108)
+#define GOSSIP_TORASTRASZA1 player->GetSession()->GetSkyFireString(20148)
+#define GOSSIP_TORASTRASZA2 player->GetSession()->GetSkyFireString(20208)
+#define GOSSIP_CRIMSONWING player->GetSession()->GetSkyFireString(20105)
+#define GOSSIP_THRICESTAR1 player->GetSession()->GetSkyFireString(20111)
+#define GOSSIP_THRICESTAR2 player->GetSession()->GetSkyFireString(20163)
+#define GOSSIP_WILLIAMKEILAR1 player->GetSession()->GetSkyFireString(20197)
+#define GOSSIP_WILLIAMKEILAR2 player->GetSession()->GetSkyFireString(20196)
+#define GOSSIP_WILLIAMKEILAR3 player->GetSession()->GetSkyFireString(20195)
 
 class npc_taxi : public CreatureScript
 {
