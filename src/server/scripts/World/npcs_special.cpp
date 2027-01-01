@@ -45,6 +45,7 @@ EndContentData */
 #include "SpellAuras.h"
 #include "Pet.h"
 #include "BlackMarketMgr.h"
+#include "WorldSession.h"
 
 /*########
 # npc_air_force_bots
@@ -1822,9 +1823,12 @@ enum PetTrainer
     TEXT_CONFIRM                = 7722
 };
 
-#define GOSSIP_PET1             "How do I train my pet?"
-#define GOSSIP_PET2             "I wish to untrain my pet."
-#define GOSSIP_PET_CONFIRM      "Yes, please do."
+enum PetTrainerSkyFireStrings : int32
+{
+    LANG_PET_TRAINER_TRAIN		= 20101,
+    LANG_PET_TRAINER_UNTRAIN	= 20102,
+    LANG_PET_TRAINER_CONFIRM	= 20103,
+};
 
 class npc_pet_trainer : public CreatureScript
 {
@@ -1836,11 +1840,14 @@ public:
         if (creature->IsQuestGiver())
             player->PrepareQuestMenu(creature->GetGUID());
 
+        WorldSession* session = player->GetSession();
         if (player->getClass() == CLASS_HUNTER)
         {
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, GOSSIP_PET1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+            std::string trainText = session->GetSkyFireString(LANG_PET_TRAINER_TRAIN);
+            std::string untrainText = session->GetSkyFireString(LANG_PET_TRAINER_UNTRAIN);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, trainText, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
             if (player->GetPet() && player->GetPet()->getPetType() == PetType::HUNTER_PET)
-                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, GOSSIP_PET2, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 2);
+                player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, untrainText, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 2);
 
             player->PlayerTalkClass->SendGossipMenu(TEXT_ISHUNTER, creature->GetGUID());
             return true;
@@ -1859,7 +1866,8 @@ public:
                 break;
             case GOSSIP_ACTION_INFO_DEF + 2:
                 {
-                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, GOSSIP_PET_CONFIRM, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 3);
+                    std::string confirmText = player->GetSession()->GetSkyFireString(LANG_PET_TRAINER_CONFIRM);
+                    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, confirmText, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 3);
                     player->PlayerTalkClass->SendGossipMenu(TEXT_CONFIRM, creature->GetGUID());
                 }
                 break;
