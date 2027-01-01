@@ -12,6 +12,7 @@
 #include "ScriptedCreature.h"
 #include "SpellScript.h"
 #include "TemporarySummon.h"
+#include "WorldSession.h"
 #include "zone_wandering_isle.h"
 #include "zone_wandering_isle_east.h"
 #include <unordered_map>
@@ -606,7 +607,7 @@ public:
     bool OnGossipHello(Player* player, Creature* creature) OVERRIDE
     {
         if (player->GetQuestStatus(WakeQuest)==QUEST_STATUS_INCOMPLETE && player->IsAlive() && !FindPersonalActor(player,PersonalShu))
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,"Shu, can you wake up Wuguo for me?",GOSSIP_SENDER_MAIN,GOSSIP_ACTION_INFO_DEF+1);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, player->GetSession()->GetSkyFireString(20087), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+1);
         player->SEND_GOSSIP_MENU(player->GetGossipTextId(creature),creature->GetGUID());
         return true;
     }

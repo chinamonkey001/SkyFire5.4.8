@@ -292,7 +292,8 @@ enum TeleportData
 enum TeleportSkyFireStrings
 {
     LANG_TELEPORT_ARE_YOU_SURE       = 15235,
-    LANG_TELEPORT_ERROR_COMBAT       = 15236
+    LANG_TELEPORT_ERROR_COMBAT       = 15236,
+    LANG_TELEPORT_CONFIRM_SUFFIX     = 20099
 };
 
 bool Custom_FactCheck (uint32 Fact, unsigned char Key)
@@ -365,7 +366,7 @@ void Custom_GetMenu (Player* pPlayer, Creature* pCreature, uint32 Key)
             if (Tele[i].next_menu_id != 0)
                 pPlayer->ADD_GOSSIP_ITEM_EXTENDED(Tele[i].icon, name, GOSSIP_SENDER_MAIN, i, "", Tele[i].cost, false);
             else
-                pPlayer->ADD_GOSSIP_ITEM_EXTENDED(Tele[i].icon, name, GOSSIP_SENDER_MAIN, i, std::string(sObjectMgr->GetSkyFireString(LANG_TELEPORT_ARE_YOU_SURE, locale)) + name + "|r?", Tele[i].cost, false);
+                pPlayer->ADD_GOSSIP_ITEM_EXTENDED(Tele[i].icon, name, GOSSIP_SENDER_MAIN, i, std::string(sObjectMgr->GetSkyFireString(LANG_TELEPORT_ARE_YOU_SURE, locale)) + name + sObjectMgr->GetSkyFireString(LANG_TELEPORT_CONFIRM_SUFFIX, locale), Tele[i].cost, false);
             ENDMENU = true;
         }
     }

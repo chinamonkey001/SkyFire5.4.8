@@ -21,6 +21,12 @@
 #include "World.h"
 #include "Timer.h"
 
+enum BattlePayLocalizedString : int32
+{
+    LANG_BATTLEPAY_BALANCE          = 20078,
+    LANG_BATTLEPAY_NOT_ENOUGH_POINTS = 20079,
+};
+
 BattlePayMgr::BattlePayMgr() : m_enabled(false), m_currency(BATTLE_PAY_CURRENCY_BETA)
 {
     m_purchase = new PurchaseInfo();
@@ -453,7 +459,7 @@ void BattlePayMgr::SendPointsBalance(WorldSession* session)
 {
     if (Player* player = session->GetPlayer())
     {
-        ChatHandler(player->GetSession()).PSendSysMessage("Battle Pay balance: %.2f points", double(player->GetDonatePoints()) / BATTLE_PAY_CURRENCY_PRECISION);
+        ChatHandler(player->GetSession()).PSendSysMessage(LANG_BATTLEPAY_BALANCE, double(player->GetDonatePoints()) / BATTLE_PAY_CURRENCY_PRECISION);
     }
 }
 
@@ -462,7 +468,7 @@ void BattlePayMgr::UpdatePointsBalance(WorldSession* session, uint64 points)
     if (Player* player = session->GetPlayer())
     {
         player->DeleteDonatePointsCount(points);
-        ChatHandler(player->GetSession()).PSendSysMessage("Battle Pay balance: %.2f points", double(player->GetDonatePoints()) / BATTLE_PAY_CURRENCY_PRECISION);
+        ChatHandler(player->GetSession()).PSendSysMessage(LANG_BATTLEPAY_BALANCE, double(player->GetDonatePoints()) / BATTLE_PAY_CURRENCY_PRECISION);
     }
     else
     {
@@ -482,7 +488,7 @@ bool BattlePayMgr::HasPointsBalance(WorldSession* session, uint64 points)
         if (balance >= points)
             return true;
 
-        ChatHandler(player->GetSession()).PSendSysMessage("Battle Pay: not enough points.");
+        ChatHandler(player->GetSession()).PSendSysMessage(LANG_BATTLEPAY_NOT_ENOUGH_POINTS);
         return false;
     }
     else

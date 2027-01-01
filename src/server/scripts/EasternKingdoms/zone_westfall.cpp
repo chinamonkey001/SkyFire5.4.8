@@ -16,6 +16,7 @@
 #include "Pet.h"
 #include "QuestDef.h"
 #include "MoveSplineInit.h"
+#include "WorldSession.h"
 #include <map>
 #include <mutex>
 #include <set>
@@ -23,25 +24,12 @@
 #include <vector>
 #include <list>
 
-#define BOXTEXT "Are you sure you want to give this hobo money?"
-
-#define GOSSIP_TRANSIENT1 "Did you see who killed the Furlbrows?"
-#define GOSSIP_TRANSIENT2 "Maybe a couple copper will loosen your tongue. Now tell, did you see who killed the Furlbrows?"
-
-#define TALK1 "Listen, $g. I don't want any trouble. ok ? I didn't see who murdered 'em, but I sure heard it! lot of yelling. Human voices... you dig? Now get out of here before I change my mind about beating you up and takin' your shoes."
-#define TALK2 "I didn't see who killed 'em, $g, but i got a whiff. Smelled rich, kinda like you. Damn shame too. Furlbrows were a fixture around here. Nice people. always willin' to share a meal or a patch of dirt."
-#define TALK3 "Who killed the Furlbrows? I'll tell you who killed the Furlbrows: KING VARIAN WRYNN. THAT'S WHO! And he's killin' the rest of us too. One bum at a time. The only thing I can tell you is that I saw some gnolls leavin' the place a few hours before the law arrived."
-#define TALK4 "Between you, me, and the tree, murlocs killed the Furlbrows. Yep. saw 'em with my own two eyes. Think they'd been casin' the joint for days. maybe months. They left in a hurry once they got wind of \"Johnny Law\" and the idiot brigade over there..."
-
-#define TALKAGGRO0 "You'll get nothing out of me!"
-#define TALKAGGRO1 "You rich punks are all the same!"
-#define TALKAGGRO2 "Maybe i can sell your liver for some gold."
-#define TALKAGGRO3 "You got no business here, lout! Beat it!"
-
-#define TALKOOC1 "I miss being robed by the Defias. At least they'd leave you a little something to eat from time to time."
-#define TALKOOC2 "Looks like we'll be eating shoe leather for dinner again."
-
-#define RAGAMUFFINTEXT "Does she have boots? Get'em!"
+enum WestfallSkyFireString : int32
+{
+    LANG_WESTFALL_HOBO_CONFIRM      = 20080,
+    LANG_WESTFALL_CLUE_OPTION_1     = 20081,
+    LANG_WESTFALL_CLUE_OPTION_2     = 20082,
+};
 
 namespace WestfallFeeding
 {
@@ -245,8 +233,12 @@ public:
         player->PlayerTalkClass->ClearMenus();
         if (CAST_AI(npc_transientAI, creature->AI())->CanGiveClue(player))
         {
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, GOSSIP_TRANSIENT1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
-            player->PlayerTalkClass->GetGossipMenu().AddMenuItem(11635, GOSSIP_ICON_CHAT, GOSSIP_TRANSIENT2, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 2, BOXTEXT, 2, false);
+            WorldSession* session = player->GetSession();
+            std::string option1 = session->GetSkyFireString(LANG_WESTFALL_CLUE_OPTION_1);
+            std::string option2 = session->GetSkyFireString(LANG_WESTFALL_CLUE_OPTION_2);
+            std::string boxText = session->GetSkyFireString(LANG_WESTFALL_HOBO_CONFIRM);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, option1, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+            player->PlayerTalkClass->GetGossipMenu().AddMenuItem(11635, GOSSIP_ICON_CHAT, option2, GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 2, boxText, 2, false);
         }
         player->SEND_GOSSIP_MENU(16250, creature->GetGUID());
         return true;
@@ -284,7 +276,7 @@ public:
                 return;
             if (player->GetQuestObjectiveCounter(265754) < 1)
             {
-                me->MonsterSay(TALK1, Language::LANG_COMMON, me);
+                Talk(0);
                 player->KilledMonsterCredit(42414);
                 cooldown = 60000;
                 me->RemoveFlag(UNIT_FIELD_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
@@ -292,7 +284,7 @@ public:
             }
             if (player->GetQuestObjectiveCounter(265755) < 1)
             {
-                me->MonsterSay(TALK2, Language::LANG_COMMON, me);
+                Talk(1);
                 player->KilledMonsterCredit(42415);
                 cooldown = 60000;
                 me->RemoveFlag(UNIT_FIELD_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
@@ -300,7 +292,7 @@ public:
             }
             if (player->GetQuestObjectiveCounter(265756) < 1)
             {
-                me->MonsterSay(TALK3, Language::LANG_COMMON, me);
+                Talk(2);
                 player->KilledMonsterCredit(42416);
                 cooldown = 60000;
                 me->RemoveFlag(UNIT_FIELD_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
@@ -308,7 +300,7 @@ public:
             }
             if (player->GetQuestObjectiveCounter(265757) < 1)
             {
-                me->MonsterSay(TALK4, Language::LANG_COMMON, me);
+                Talk(3);
                 player->KilledMonsterCredit(42417);
                 cooldown = 60000;
                 me->RemoveFlag(UNIT_FIELD_NPC_FLAGS, UNIT_NPC_FLAG_GOSSIP);
@@ -332,31 +324,7 @@ public:
 
         void EnterCombat(Unit* /*who*/) OVERRIDE
         {
-            switch (urand(0, 3))
-            {
-                case 0:
-                {
-                    me->MonsterSay(TALKAGGRO0, Language::LANG_COMMON, me);
-                    break;
-                }
-                case 1:
-                {
-                    me->MonsterSay(TALKAGGRO1, Language::LANG_COMMON, me);
-                    break;
-                }
-                case 2:
-                {
-                    me->MonsterSay(TALKAGGRO2, Language::LANG_COMMON, me);
-                    break;
-                }
-                case 3:
-                {
-                    me->MonsterSay(TALKAGGRO3, Language::LANG_COMMON, me);
-                    break;
-                }
-                default:
-                    break;
-            }
+            Talk(4);
         }
 
         void JustDied(Unit* /*killer*/) OVERRIDE
@@ -369,7 +337,7 @@ public:
                 rm1->GetMotionMaster()->MoveFollow(me, 0.0f, M_PI / 2);
 
                 if (me->getGender() == GENDER_FEMALE)
-                    rm1->MonsterSay(RAGAMUFFINTEXT, Language::LANG_COMMON, me);
+                    rm1->AI()->Talk(0);
             }
 
             x = 0.0f, y = 0.0f;
@@ -408,16 +376,7 @@ public:
                 return;
 
             if (me->GetEntry() == 42386)
-            {
-                if ((std::rand() % 2 + 1) == 2)
-                {
-                    me->MonsterSay(TALKOOC1, Language::LANG_COMMON, me);
-                }
-                else
-                {
-                    me->MonsterSay(TALKOOC2, Language::LANG_COMMON, me);
-                }
-            }
+                Talk(5);
 
             talkCooldown = urand(60000, 120000);
 

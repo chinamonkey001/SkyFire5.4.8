@@ -1413,7 +1413,7 @@ public:
         if (creature->IsQuestGiver()) player->PrepareQuestMenu(creature->GetGUID());
         if (PandarenFate::Eligible(player->IsAlive(),player->GetMapId(),player->getRace(),
             player->GetQuestStatus(PandarenFate::Quest)==QUEST_STATUS_INCOMPLETE,0))
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT,"I'm ready to decide.",GOSSIP_SENDER_MAIN,GOSSIP_ACTION_INFO_DEF+1);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, player->GetSession()->GetSkyFireString(20085), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF+1);
         player->PlayerTalkClass->SendGossipMenu(19723,creature->GetGUID());
         return true;
     }
@@ -1600,7 +1600,7 @@ public:
             player->PrepareQuestMenu(creature->GetGUID());
 
         if (player->GetQuestStatus(29776) != QUEST_STATUS_NONE)
-            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "I would like to go back on the top of the temple", GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
+            player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, player->GetSession()->GetSkyFireString(20086), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 1);
 
         player->PlayerTalkClass->SendGossipMenu(1, creature->GetGUID());
         return true;

@@ -3,7 +3,9 @@
 * See LICENSE.md file for Copyright information
 */
 
+#include "Chat.h"
 #include "GurubashiArenaPolicy.h"
+#include "WorldSession.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "GameObjectAI.h"
@@ -31,7 +33,28 @@ namespace GurubashiArena
     uint32 constexpr RingArea = 2177;
     uint32 constexpr ChallengeCredit = 43120;
     uint32 constexpr Challengers[] = { 43110, 43117, 43118 };
+    int32 constexpr LANG_GURUBASHI_CHEST_COMING = 20083;
+    int32 constexpr LANG_GURUBASHI_CHEST_PLACED = 20084;
     Position const JohnHome = { -13184.5f, 332.671f, 40.33f, 4.41568f };
+
+    void SendLocalizedZoneText(uint32 zoneId, int32 stringId)
+    {
+        for (auto const& itr : sWorld->GetAllSessions())
+        {
+            WorldSession* session = itr.second;
+            if (!session)
+                continue;
+
+            Player* player = session->GetPlayer();
+            if (!player || !player->IsInWorld() || player->GetZoneId() != zoneId)
+                continue;
+
+            WorldPacket data;
+            ChatHandler::BuildChatPacket(data, ChatMsg::CHAT_MSG_SYSTEM, Language::LANG_UNIVERSAL,
+                nullptr, nullptr, sObjectMgr->GetSkyFireString(stringId, session->GetSessionDbLocaleIndex()));
+            session->SendPacket(&data);
+        }
+    }
     // Reconstructed placement on the arena floor; navigation follows the ramps.
     // This is not a claim of a captured retail waypoint sequence.
     Position const Treasure = { -13211.9f, 278.6f, 21.86f, 0.0f };
@@ -163,7 +186,7 @@ public:
                 return;
             walkingCycle = window.cycle;
             walkTimeout = 180000;
-            sWorld->SendZoneText(5287, "Short John Mithril: A treasure chest is coming to the Gurubashi Arena. Come claim it if you dare!");
+            GurubashiArena::SendLocalizedZoneText(5287, GurubashiArena::LANG_GURUBASHI_CHEST_COMING);
             me->GetMotionMaster()->MovePoint(1, GurubashiArena::Treasure);
         }
 
@@ -185,7 +208,7 @@ public:
                     chest->AI()->SetData64(0, window.cycle);
                     chestGuid = chest->GetGUID();
                     handled = window.cycle;
-                    sWorld->SendZoneText(5287, "Short John Mithril: The chest is on the arena floor. Fight for the treasure!");
+                    GurubashiArena::SendLocalizedZoneText(5287, GurubashiArena::LANG_GURUBASHI_CHEST_PLACED);
                 }
             }
             walkingCycle = 0;

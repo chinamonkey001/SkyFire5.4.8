@@ -879,7 +879,7 @@ void Player::RewardQuest(Quest const* quest, uint32 reward, Object* questGiver, 
     {
         uint32 rewardSpell = quest->GetRewSpellCast() > 0 ? uint32(quest->GetRewSpellCast()) : quest->GetRewSpell();
         if (rewardSpell)
-            ChatHandler(GetSession()).PSendSysMessage("Quest debug: turn-in %u requests reward spell %u.", quest_id, rewardSpell);
+            ChatHandler(GetSession()).PSendSysMessage(20100, quest_id, rewardSpell);
     }
     if (quest->GetRewSpellCast() > 0)
         CastSpell(this, quest->GetRewSpellCast(), true);

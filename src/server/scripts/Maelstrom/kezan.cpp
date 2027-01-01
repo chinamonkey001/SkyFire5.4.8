@@ -27,7 +27,23 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <map>
+
+enum KezanSkyFireString : int32
+{
+    LANG_KEZAN_GOSSIP_YACHT          = 20088,
+    LANG_KEZAN_BANK_TOOL_G_RAY        = 20089,
+    LANG_KEZAN_BANK_TOOL_BLASTCRACKERS = 20090,
+    LANG_KEZAN_BANK_TOOL_EAR_O_SCOPE  = 20091,
+    LANG_KEZAN_BANK_TOOL_LOCKPICK    = 20092,
+    LANG_KEZAN_BANK_TOOL_KAJAMITE    = 20093,
+    LANG_KEZAN_BANK_USE_TOOL         = 20094,
+    LANG_KEZAN_BANK_INTRO_0          = 20095,
+    LANG_KEZAN_BANK_INTRO_1          = 20096,
+    LANG_KEZAN_BANK_INTRO_2          = 20097,
+    LANG_KEZAN_BANK_INTRO_3          = 20098,
+};
 
 /*####
 ## npc_defiant_troll (http://www.wowhead.com/quest=14069)
@@ -1213,10 +1229,8 @@ public:
                 if (Creature* actor = ObjectAccessor::GetCreature(*me, dragon))
                 {
                     actor->CastSpell(actor, 66858, true);
-                    WorldPacket packet;
-                    ChatHandler::BuildChatPacket(packet, ChatMsg::CHAT_MSG_MONSTER_YELL, Language::LANG_UNIVERSAL,
-                        actor, player, "The sun has set on this mortal world, fools. Make peace with your end, for the hour of twilight falls!");
-                    player->GetSession()->SendPacket(&packet);
+                    if (CreatureAI* ai = actor->AI())
+                        ai->Talk(0, player);
                 }
             }
             if (!sound && scene >= 26500)
@@ -1437,12 +1451,7 @@ public:
         }
         void Request(Player* player)
         {
-            char const* const requests[] = {"Could you refill my drink?", "I could use a bucket of water!",
-                "Come dance with me!", "Let's see some fireworks!", "Could I have something to eat?"};
-            WorldPacket packet;
-            ChatHandler::BuildChatPacket(packet, ChatMsg::CHAT_MSG_MONSTER_SAY, Language::LANG_UNIVERSAL,
-                me, player, requests[wants]);
-            player->GetSession()->SendPacket(&packet);
+            Talk(wants, player);
             requestTimer = 12000 + urand(0, 6000);
         }
         SpellCastResult CheckActivity(Player* player, uint32 spell, bool requireRequest = true) const
@@ -2006,7 +2015,8 @@ namespace KezanBank
     uint32 const Interact = 67555, Summon = 67488, Toolset = 67476, Reward = 67492, Timer = 67502;
     uint32 const Tools[] = {67526, 67508, 67524, 67525, 67522};
     uint32 const Requests[] = {67499, 67496, 67497, 67498, 67495};
-    char const* const Names[] = {"Amazing G-Ray", "Blastcrackers", "Ear-O-Scope", "Infinifold Lockpick", "Kaja'mite Drill"};
+    int32 const NameIds[] = {LANG_KEZAN_BANK_TOOL_G_RAY, LANG_KEZAN_BANK_TOOL_BLASTCRACKERS, LANG_KEZAN_BANK_TOOL_EAR_O_SCOPE,
+        LANG_KEZAN_BANK_TOOL_LOCKPICK, LANG_KEZAN_BANK_TOOL_KAJAMITE};
     char const* const Icons[] = {"INV_Misc_EngGizmos_20", "INV_Misc_Bomb_07", "INV_Misc_Ear_NightElf_02", "INV_Misc_EngGizmos_swissArmy", "INV_Weapon_ShortBlade_21"};
     bool Eligible(Player const* player)
     {
@@ -2133,8 +2143,11 @@ public:
             request = urand(0, 4);
             me->CastSpell(me, KezanBank::Requests[request], true);
             me->CastSpell(player, KezanBank::Timer, true);
-            Say(player, std::string("Use your |cFFFF2222") + KezanBank::Names[request] +
-                "!|r\n|TInterface\\Icons\\" + KezanBank::Icons[request] + ".blp:64|t");
+            WorldSession* session = player->GetSession();
+            char text[512];
+            snprintf(text, sizeof(text), session->GetSkyFireString(LANG_KEZAN_BANK_USE_TOOL),
+                session->GetSkyFireString(KezanBank::NameIds[request]), KezanBank::Icons[request]);
+            Say(player, text);
             next = 5000;
         }
         void UpdateAI(uint32 diff) OVERRIDE
@@ -2168,10 +2181,10 @@ public:
             if (completing) { TryReward(player); return; }
             switch (intro)
             {
-                case 0: Say(player, "You are breaking into the vault to retrieve your Personal Riches!"); next = 6000; ++intro; return;
-                case 1: Say(player, "Use what is called for in your Goblin All-In-1-Der Belt below to crack open the vault!"); next = 8000; ++intro; return;
-                case 2: Say(player, "The vault will be cracked once the Vault Breaking progress bar reaches 100 percent! Wrong tools reduce your progress."); next = 8000; ++intro; return;
-                case 3: Say(player, "Good luck!"); next = 3000; ++intro; return;
+                case 0: Say(player, player->GetSession()->GetSkyFireString(LANG_KEZAN_BANK_INTRO_0)); next = 6000; ++intro; return;
+                case 1: Say(player, player->GetSession()->GetSkyFireString(LANG_KEZAN_BANK_INTRO_1)); next = 8000; ++intro; return;
+                case 2: Say(player, player->GetSession()->GetSkyFireString(LANG_KEZAN_BANK_INTRO_2)); next = 8000; ++intro; return;
+                case 3: Say(player, player->GetSession()->GetSkyFireString(LANG_KEZAN_BANK_INTRO_3)); next = 3000; ++intro; return;
                 default: break;
             }
             if (request < 5)
@@ -3105,7 +3118,7 @@ bool npc_kezan_447_actor::OnGossipHello(Player* player, Creature* creature)
 {
     if (creature->GetEntry() != Kezan447::Sassy || !KezanSavings::Active(player)) return false;
     player->PrepareQuestMenu(creature->GetGUID());
-    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, "I'm ready. Let's get to the yacht!", GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 14126);
+    player->ADD_GOSSIP_ITEM(GOSSIP_ICON_CHAT, player->GetSession()->GetSkyFireString(LANG_KEZAN_GOSSIP_YACHT), GOSSIP_SENDER_MAIN, GOSSIP_ACTION_INFO_DEF + 14126);
     player->SEND_GOSSIP_MENU(DEFAULT_GOSSIP_MESSAGE, creature->GetGUID());
     return true;
 }
