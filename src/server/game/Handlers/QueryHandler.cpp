@@ -430,9 +430,9 @@ void WorldSession::HandleNpcTextQueryOpcode(WorldPacket& recvData)
     ByteBuffer buf;
     if (!pGossip)
     {
-        buf << uint32(1);
+        buf << float(1.0f);
         for (uint8 i = 0; i < 7; i++)
-            buf << uint32(0);
+            buf << float(0.0f);
 
         buf << uint32(1);
 
@@ -443,9 +443,9 @@ void WorldSession::HandleNpcTextQueryOpcode(WorldPacket& recvData)
     }
     else
     {
-        buf << uint32(1);
+        buf << float(1.0f);
         for (uint8 i = 0; i < 7; i++)
-            buf << uint32(0);
+            buf << float(0.0f);
 
         buf << uint32(textID);// ADB cache entry
         for (uint8 i = 0; i < 7; i++)

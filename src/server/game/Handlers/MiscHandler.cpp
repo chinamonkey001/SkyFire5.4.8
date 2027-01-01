@@ -29,6 +29,7 @@
 #include "Log.h"
 #include "LootMgr.h"
 #include "MapManager.h"
+#include "NPCHandler.h"
 #include "Object.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -2736,23 +2737,35 @@ void WorldSession::SendBroadcastText(uint32 entry)
 
     ByteBuffer buffer;
     std::string defaultText = "Greetings, $n";
-
     GossipText const* pGossip = sObjectMgr->GetGossipText(entry);
 
-    uint16 nrmTextLength = pGossip ? pGossip->Options[0].Text_0.length() : defaultText.length();
-    uint16 altTextLength = pGossip ? pGossip->Options[0].Text_1.length() : defaultText.length();
+    std::string normalText = pGossip ? pGossip->Options[0].Text_0 : defaultText;
+    std::string altText = pGossip ? pGossip->Options[0].Text_1 : defaultText;
+
+    int loc_idx = GetSessionDbLocaleIndex();
+    if (loc_idx >= 0)
+    {
+        if (NpcTextLocale const* nl = sObjectMgr->GetNpcTextLocale(entry))
+        {
+            ObjectMgr::GetLocaleString(nl->Text_0[0], loc_idx, normalText);
+            ObjectMgr::GetLocaleString(nl->Text_1[0], loc_idx, altText);
+        }
+    }
+
+    uint16 nrmTextLength = normalText.length();
+    uint16 altTextLength = altText.length();
 
     buffer << uint32(entry);
     buffer << uint32(pGossip ? pGossip->Options[0].Language : 0);
     buffer << uint16(nrmTextLength);
 
     if (nrmTextLength)
-        buffer << std::string(pGossip ? pGossip->Options[0].Text_0 : defaultText);
+        buffer << normalText;
 
     buffer << uint16(altTextLength);
 
     if (altTextLength)
-        buffer << std::string(pGossip ? pGossip->Options[0].Text_1 : defaultText);
+        buffer << altText;
 
     for (int i = 0; i < MAX_GOSSIP_TEXT_OPTIONS; i++)
         buffer << uint32(0);
