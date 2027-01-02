@@ -507,6 +507,37 @@ struct SpellReagentsEntry
     uint32    ReagentCount[MAX_SPELL_REAGENTS2];             // 11 - 20   m_reagentCount
 };
 
+// SpellVisual.db2 (5.4.8)
+struct SpellVisualEntry
+{
+    uint32 Id;                              // 0
+    uint32 Unk1;                            // 1
+    uint32 PrecastKit;                      // 2
+    uint32 CastKit;                         // 3
+    uint32 ImpactKit;                       // 4
+    uint32 StateKit;                        // 5
+    uint32 StateDoneKit;                    // 6
+    uint32 ChannelKit;                      // 7
+    uint32 MissileDestinationAttachment;    // 8
+    uint32 AnimEventSoundID;                // 9
+    uint32 Flags;                           // 10
+    uint32 CasterImpactKit;                 // 11
+    uint32 TargetImpactKit;                 // 12
+    uint32 MissileAttachment;               // 13
+    uint32 MissileMotion;                   // 14
+    uint32 MissileTargetingKit;             // 15
+    uint32 InstantAreaKit;                  // 16
+    uint32 ImpactAreaKit;                   // 17
+    uint32 PersistentAreaKit;               // 18
+    uint32 MissileCastOffset[3];            // 19-21
+    uint32 MissileImpactOffset[3];           // 22-24
+    uint32 Unk25;                           // 25
+    uint32 Unk26;                           // 26
+    uint32 Unk27;                           // 27
+    uint32 Unk28;                           // 28
+    uint32 SpellVisualMissileSetID;         // 29
+};
+
 // GCC has alternative #pragma pack(N) syntax and old gcc version does not support pack(push, N), also any gcc version does not support it at some platform
 #if defined(__GNUC__)
 #pragma pack()

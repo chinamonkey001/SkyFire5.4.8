@@ -2516,7 +2516,6 @@ namespace
     {
         switch (type)
         {
-            case DB2_REPLY_SPELL_VISUAL:
             case DB2_REPLY_SPELL_VISUAL_EFFECT_NAME:
             case DB2_REPLY_SPELL_VISUAL_KIT:
             case DB2_REPLY_SPELL_VISUAL_KIT_MODEL_ATTACH:
@@ -2714,6 +2713,9 @@ void WorldSession::HandleRequestHotfix(WorldPacket& recvPacket)
 
         ByteBuffer record;
         store->WriteRecord(entries[i], (uint32)GetSessionDbLocaleIndex(), record);
+
+        if (type == DB2_REPLY_SPELL_VISUAL)
+            SF_LOG_INFO("network", "SMSG_DB_REPLY: spell visual hotfix entry %u, record size %u", entries[i], uint32(record.size()));
 
         WorldPacket data(SMSG_DB_REPLY);
         data << uint32(entries[i]);

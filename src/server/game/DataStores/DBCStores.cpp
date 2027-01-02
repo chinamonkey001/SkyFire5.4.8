@@ -16,6 +16,8 @@
 #include "TransportMgr.h"
 
 #include <map>
+#include <set>
+#include <vector>
 
 typedef std::map<uint16, uint32> AreaFlagByAreaID;
 typedef std::map<uint32, uint32> AreaFlagByMapID;
@@ -327,6 +329,402 @@ inline void LoadDBC(uint32& availableDbcLocales, StoreProblemList& errors, DBCSt
     delete sql;
 }
 
+struct SpellHotfixRow
+{
+    SpellHotfixRow(Field const* fields_, uint32 fieldCount_) : fields(fields_), fieldCount(fieldCount_) { }
+
+    bool Has(uint32 index) const { return index < fieldCount && !fields[index].IsNull(); }
+    void ApplyU32(uint32 index, uint32& value) const { if (Has(index)) value = fields[index].GetUInt32(); }
+    void ApplyI32(uint32 index, int32& value) const { if (Has(index)) value = fields[index].GetInt32(); }
+    void ApplyF32(uint32 index, float& value) const { if (Has(index)) value = fields[index].GetFloat(); }
+    void ApplyFlag128(uint32 index, flag128& value) const
+    {
+        for (uint8 i = 0; i < 4; ++i)
+            if (Has(index + i))
+                value[i] = fields[index + i].GetUInt32();
+    }
+
+    Field const* fields;
+    uint32 fieldCount;
+};
+
+template<class T, class Fn>
+static uint32 LoadSpellHotfixTable(char const* tableName, DBCStorage<T>& storage, Fn applyRow, std::vector<std::pair<uint32, uint32>>* createdEntries = NULL)
+{
+    std::string query = std::string("SELECT * FROM `") + tableName + "` ORDER BY `Id`";
+    QueryResult result = WorldDatabase.Query(query.c_str());
+    if (!result)
+        return 0;
+
+    uint32 count = 0;
+    do
+    {
+        Field* fields = result->Fetch();
+        SpellHotfixRow row(fields, result->GetFieldCount());
+
+        if (!row.Has(0))
+        {
+            SF_LOG_ERROR("server.loading", "Spell hotfix table `%s`: row with NULL Id skipped.", tableName);
+            continue;
+        }
+
+        uint32 id = fields[0].GetUInt32();
+        if (!id)
+        {
+            SF_LOG_ERROR("server.loading", "Spell hotfix table `%s`: Id 0 is not allowed, row skipped.", tableName);
+            continue;
+        }
+
+        uint32 templateId = row.Has(1) ? fields[1].GetUInt32() : 0;
+        bool existedBefore = storage.LookupEntry(id) != NULL;
+        T const* base = templateId ? storage.LookupEntry(templateId) : storage.LookupEntry(id);
+        if (!base)
+        {
+            if (templateId)
+                SF_LOG_ERROR("server.loading", "Spell hotfix table `%s`, Id %u: template %u not found, row skipped.", tableName, id, templateId);
+            else
+                SF_LOG_ERROR("server.loading", "Spell hotfix table `%s`, Id %u: no existing row and TemplateId is empty, row skipped.", tableName, id);
+            continue;
+        }
+
+        T entry = *base;
+        applyRow(entry, row, id);
+        storage.AddOrReplaceEntry(id, entry);
+
+        if (createdEntries && templateId && !existedBefore)
+            createdEntries->push_back(std::make_pair(id, templateId));
+
+        if (std::string(tableName) == "hotfix_spell")
+        {
+            SpellEntry const* applied = sSpellStore.LookupEntry(id);
+            SF_LOG_INFO("server.loading", "Spell hotfix: `hotfix_spell` Id %u (%s) -> SpellName='%s', SpellMiscId=%u.",
+                id, templateId ? "created from template" : "overrode existing row", applied->SpellName, applied->SpellMiscId);
+        }
+        else if (std::string(tableName) == "hotfix_spell_effect")
+        {
+            SpellEffectEntry const* applied = sSpellEffectStore.LookupEntry(id);
+            SF_LOG_INFO("server.loading", "Spell hotfix: `hotfix_spell_effect` Id %u (%s) -> EffectSpellId=%u, EffectIndex=%u, Effect=%u, EffectBasePoints=%d.",
+                id, templateId ? "created from template" : "overrode existing row", applied->EffectSpellId, applied->EffectIndex, applied->Effect, applied->EffectBasePoints);
+        }
+        else if (std::string(tableName) == "hotfix_spell_misc")
+        {
+            SpellMiscEntry const* applied = sSpellMiscStore.LookupEntry(id);
+            SF_LOG_INFO("server.loading", "Spell hotfix: `hotfix_spell_misc` Id %u (%s) -> CastingTimeIndex=%u, DurationIndex=%u, SpellVisual=%u/%u.",
+                id, templateId ? "created from template" : "overrode existing row", applied->CastingTimeIndex, applied->DurationIndex, applied->SpellVisual[0], applied->SpellVisual[1]);
+        }
+        else
+            SF_LOG_INFO("server.loading", "Spell hotfix: `%s` Id %u %s.", tableName, id, templateId ? "created from template" : "overrode existing row");
+
+        ++count;
+    } while (result->NextRow());
+
+    if (count)
+        SF_LOG_INFO("server.loading", ">> Loaded %u spell hotfix row(s) from `%s`", count, tableName);
+
+    return count;
+}
+
+static void LoadSpellHotfixes()
+{
+    uint32 oldMSTime = getMSTime();
+    uint32 total = 0;
+    std::vector<std::pair<uint32, uint32>> createdSpells;
+
+    total += LoadSpellHotfixTable("hotfix_spell", sSpellStore, [](SpellEntry& entry, SpellHotfixRow const& row, uint32 id)
+    {
+        entry.Id = id;
+        if (row.Has(2))
+            entry.SpellName = sSpellStore.StoreString(row.fields[2].GetString());
+        row.ApplyU32(3, entry.runeCostID);
+        row.ApplyU32(4, entry.SpellScalingId);
+        row.ApplyU32(5, entry.SpellAuraOptionsId);
+        row.ApplyU32(6, entry.SpellAuraRestrictionsId);
+        row.ApplyU32(7, entry.SpellCastingRequirementsId);
+        row.ApplyU32(8, entry.SpellCategoriesId);
+        row.ApplyU32(9, entry.SpellClassOptionsId);
+        row.ApplyU32(10, entry.SpellCooldownsId);
+        row.ApplyU32(11, entry.SpellEquippedItemsId);
+        row.ApplyU32(12, entry.SpellInterruptsId);
+        row.ApplyU32(13, entry.SpellLevelsId);
+        row.ApplyU32(14, entry.SpellReagentsId);
+        row.ApplyU32(15, entry.SpellShapeshiftId);
+        row.ApplyU32(16, entry.SpellTargetRestrictionsId);
+        row.ApplyU32(17, entry.SpellTotemsId);
+        row.ApplyU32(18, entry.ResearchProject);
+        row.ApplyU32(19, entry.SpellMiscId);
+    }, &createdSpells);
+
+    total += LoadSpellHotfixTable("hotfix_spell_effect", sSpellEffectStore, [](SpellEffectEntry& entry, SpellHotfixRow const& row, uint32 id)
+    {
+        entry.Id = id;
+        row.ApplyU32(2, entry.EffectDifficulty);
+        row.ApplyU32(3, entry.Effect);
+        row.ApplyF32(4, entry.EffectValueMultiplier);
+        row.ApplyU32(5, entry.EffectApplyAuraName);
+        row.ApplyU32(6, entry.EffectAuraTickCount);
+        row.ApplyI32(7, entry.EffectBasePoints);
+        row.ApplyF32(8, entry.EffectBonusMultiplier);
+        row.ApplyF32(9, entry.EffectDamageMultiplier);
+        row.ApplyU32(10, entry.EffectChainTarget);
+        row.ApplyI32(11, entry.EffectDieSides);
+        row.ApplyU32(12, entry.EffectItemType);
+        row.ApplyU32(13, entry.EffectMechanic);
+        row.ApplyI32(14, entry.EffectMiscValue);
+        row.ApplyI32(15, entry.EffectMiscValueB);
+        row.ApplyF32(16, entry.EffectPointsPerComboPoint);
+        row.ApplyU32(17, entry.EffectRadiusIndex);
+        row.ApplyU32(18, entry.EffectRadiusMaxIndex);
+        row.ApplyF32(19, entry.EffectRealPointsPerLevel);
+        row.ApplyFlag128(20, entry.EffectSpellClassMask);
+        row.ApplyU32(24, entry.EffectTriggerSpell);
+        row.ApplyU32(25, entry.EffectImplicitTargetA);
+        row.ApplyU32(26, entry.EffectImplicitTargetB);
+        row.ApplyU32(27, entry.EffectSpellId);
+        row.ApplyU32(28, entry.EffectIndex);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_misc", sSpellMiscStore, [](SpellMiscEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.Attributes);
+        row.ApplyU32(3, entry.AttributesEx);
+        row.ApplyU32(4, entry.AttributesEx2);
+        row.ApplyU32(5, entry.AttributesEx3);
+        row.ApplyU32(6, entry.AttributesEx4);
+        row.ApplyU32(7, entry.AttributesEx5);
+        row.ApplyU32(8, entry.AttributesEx6);
+        row.ApplyU32(9, entry.AttributesEx7);
+        row.ApplyU32(10, entry.AttributesEx8);
+        row.ApplyU32(11, entry.AttributesEx9);
+        row.ApplyU32(12, entry.CastingTimeIndex);
+        row.ApplyU32(13, entry.DurationIndex);
+        row.ApplyU32(14, entry.rangeIndex);
+        row.ApplyF32(15, entry.speed);
+        row.ApplyU32(16, entry.SpellVisual[0]);
+        row.ApplyU32(17, entry.SpellVisual[1]);
+        row.ApplyU32(18, entry.SpellIconID);
+        row.ApplyU32(19, entry.activeIconID);
+        row.ApplyU32(20, entry.SchoolMask);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_aura_options", sSpellAuraOptionsStore, [](SpellAuraOptionsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.StackAmount);
+        row.ApplyU32(3, entry.procChance);
+        row.ApplyU32(4, entry.procCharges);
+        row.ApplyU32(5, entry.procFlags);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_aura_restrictions", sSpellAuraRestrictionsStore, [](SpellAuraRestrictionsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.CasterAuraState);
+        row.ApplyU32(3, entry.TargetAuraState);
+        row.ApplyU32(4, entry.CasterAuraStateNot);
+        row.ApplyU32(5, entry.TargetAuraStateNot);
+        row.ApplyU32(6, entry.casterAuraSpell);
+        row.ApplyU32(7, entry.targetAuraSpell);
+        row.ApplyU32(8, entry.excludeCasterAuraSpell);
+        row.ApplyU32(9, entry.excludeTargetAuraSpell);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_casting_requirements", sSpellCastingRequirementsStore, [](SpellCastingRequirementsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.FacingCasterFlags);
+        row.ApplyI32(3, entry.AreaGroupId);
+        row.ApplyU32(4, entry.RequiresSpellFocus);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_categories", sSpellCategoriesStore, [](SpellCategoriesEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.Category);
+        row.ApplyU32(3, entry.DmgClass);
+        row.ApplyU32(4, entry.Dispel);
+        row.ApplyU32(5, entry.Mechanic);
+        row.ApplyU32(6, entry.PreventionType);
+        row.ApplyU32(7, entry.StartRecoveryCategory);
+        row.ApplyU32(8, entry.ChargesCategory);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_class_options", sSpellClassOptionsStore, [](SpellClassOptionsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyFlag128(2, entry.SpellFamilyFlags);
+        row.ApplyU32(6, entry.SpellFamilyName);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_cooldowns", sSpellCooldownsStore, [](SpellCooldownsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.CategoryRecoveryTime);
+        row.ApplyU32(3, entry.RecoveryTime);
+        row.ApplyU32(4, entry.StartRecoveryTime);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_equipped_items", sSpellEquippedItemsStore, [](SpellEquippedItemsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyI32(2, entry.EquippedItemClass);
+        row.ApplyI32(3, entry.EquippedItemInventoryTypeMask);
+        row.ApplyI32(4, entry.EquippedItemSubClassMask);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_interrupts", sSpellInterruptsStore, [](SpellInterruptsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.AuraInterruptFlags);
+        row.ApplyU32(3, entry.ChannelInterruptFlags);
+        row.ApplyU32(4, entry.InterruptFlags);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_levels", sSpellLevelsStore, [](SpellLevelsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.baseLevel);
+        row.ApplyU32(3, entry.maxLevel);
+        row.ApplyU32(4, entry.spellLevel);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_scaling", sSpellScalingStore, [](SpellScalingEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyI32(2, entry.CastTimeMin);
+        row.ApplyI32(3, entry.CastTimeMax);
+        row.ApplyI32(4, entry.CastTimeMaxLevel);
+        row.ApplyI32(5, entry.ScalingClass);
+        row.ApplyF32(6, entry.CoefBase);
+        row.ApplyI32(7, entry.CoefLevelBase);
+        row.ApplyU32(8, entry.MaxLevel);
+        row.ApplyI32(9, entry.ItemLevel);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_shapeshift", sSpellShapeshiftStore, [](SpellShapeshiftEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.StancesNot);
+        row.ApplyU32(3, entry.Stances);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_target_restrictions", sSpellTargetRestrictionsStore, [](SpellTargetRestrictionsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyF32(2, entry.ConeAngle);
+        row.ApplyF32(3, entry.Width);
+        row.ApplyU32(4, entry.MaxAffectedTargets);
+        row.ApplyU32(5, entry.TargetCreatureType);
+        row.ApplyU32(6, entry.Targets);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_totems", sSpellTotemsStore, [](SpellTotemsEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.TotemCategory[0]);
+        row.ApplyU32(3, entry.TotemCategory[1]);
+        row.ApplyU32(4, entry.Totem[0]);
+        row.ApplyU32(5, entry.Totem[1]);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_power", sSpellPowerStore, [](SpellPowerEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyU32(2, entry.spellId);
+        row.ApplyU32(3, entry.powerType);
+        row.ApplyU32(4, entry.manaCost);
+        row.ApplyU32(5, entry.manaCostPerlevel);
+        row.ApplyU32(6, entry.manaPerSecond);
+        row.ApplyU32(7, entry.manaPerSecondPerLevel);
+        row.ApplyF32(8, entry.ManaCostPercentageFloat);
+        row.ApplyF32(9, entry.ChannelCostPercentageFloat);
+        row.ApplyU32(10, entry.ShapeShiftSpellID);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_cast_times", sSpellCastTimesStore, [](SpellCastTimesEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyI32(2, entry.CastTime);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_duration", sSpellDurationStore, [](SpellDurationEntry& entry, SpellHotfixRow const& row, uint32)
+    {
+        row.ApplyI32(2, entry.Duration[0]);
+        row.ApplyI32(3, entry.Duration[1]);
+        row.ApplyI32(4, entry.Duration[2]);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_radius", sSpellRadiusStore, [](SpellRadiusEntry& entry, SpellHotfixRow const& row, uint32 id)
+    {
+        entry.ID = id;
+        row.ApplyF32(2, entry.RadiusMin);
+        row.ApplyF32(3, entry.RadiusPerLevel);
+        row.ApplyF32(4, entry.RadiusMax);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_range", sSpellRangeStore, [](SpellRangeEntry& entry, SpellHotfixRow const& row, uint32 id)
+    {
+        entry.ID = id;
+        row.ApplyF32(2, entry.minRangeHostile);
+        row.ApplyF32(3, entry.minRangeFriend);
+        row.ApplyF32(4, entry.maxRangeHostile);
+        row.ApplyF32(5, entry.maxRangeFriend);
+        row.ApplyU32(6, entry.type);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_rune_cost", sSpellRuneCostStore, [](SpellRuneCostEntry& entry, SpellHotfixRow const& row, uint32 id)
+    {
+        entry.ID = id;
+        row.ApplyU32(2, entry.RuneCost[0]);
+        row.ApplyU32(3, entry.RuneCost[1]);
+        row.ApplyU32(4, entry.RuneCost[2]);
+        row.ApplyU32(5, entry.RuneCost[3]);
+        row.ApplyU32(6, entry.runePowerGain);
+    });
+
+    total += LoadSpellHotfixTable("hotfix_spell_effect_scaling", sSpellEffectScalingStore, [](SpellEffectScalingEntry& entry, SpellHotfixRow const& row, uint32 id)
+    {
+        entry.Id = id;
+        row.ApplyF32(2, entry.Multiplier);
+        row.ApplyF32(3, entry.RandomPointsMultiplier);
+        row.ApplyF32(4, entry.OtherMultiplier);
+        row.ApplyU32(5, entry.SpellEffectId);
+    });
+
+    // A new spell copied from a template only copies Spell.dbc's top-level row.
+    // SpellEffect rows are linked by EffectSpellId, so clone the template's effect
+    // rows for the new spell unless the hotfix tables already provided that slot.
+    uint32 clonedEffects = 0;
+    for (auto const& createdSpell : createdSpells)
+    {
+        uint32 newSpellId = createdSpell.first;
+        uint32 templateId = createdSpell.second;
+
+        std::set<std::pair<uint32, uint32>> existingSlots;
+        for (uint32 i = 0; i < sSpellEffectStore.GetNumRows(); ++i)
+        {
+            SpellEffectEntry const* effect = sSpellEffectStore.LookupEntry(i);
+            if (effect && effect->EffectSpellId == newSpellId)
+                existingSlots.insert(std::make_pair(effect->EffectIndex, effect->EffectDifficulty));
+        }
+
+        std::vector<SpellEffectEntry> templateEffects;
+        for (uint32 i = 0; i < sSpellEffectStore.GetNumRows(); ++i)
+        {
+            SpellEffectEntry const* effect = sSpellEffectStore.LookupEntry(i);
+            if (effect && effect->EffectSpellId == templateId)
+                templateEffects.push_back(*effect);
+        }
+
+        for (auto const& templateEffect : templateEffects)
+        {
+            std::pair<uint32, uint32> slot = std::make_pair(templateEffect.EffectIndex, templateEffect.EffectDifficulty);
+            if (existingSlots.find(slot) != existingSlots.end())
+                continue;
+
+            uint32 nextEffectId = sSpellEffectStore.GetNumRows();
+            while (sSpellEffectStore.LookupEntry(nextEffectId))
+                ++nextEffectId;
+
+            SpellEffectEntry clone = templateEffect;
+            clone.Id = nextEffectId;
+            clone.EffectSpellId = newSpellId;
+            sSpellEffectStore.AddOrReplaceEntry(nextEffectId, clone);
+            existingSlots.insert(slot);
+            ++clonedEffects;
+        }
+    }
+
+    if (clonedEffects)
+        SF_LOG_INFO("server.loading", "Spell hotfix: cloned %u effect row(s) for new spell(s) from their templates.", clonedEffects);
+
+    SF_LOG_INFO("server.loading", ">> Spell hotfix overlay loaded %u row(s) in %u ms", total, GetMSTimeDiffToNow(oldMSTime));
+}
+
 void LoadDBCStores(const std::string& dataPath)
 {
     uint32 oldMSTime = getMSTime();
@@ -586,15 +984,6 @@ void LoadDBCStores(const std::string& dataPath)
     LoadDBC(availableDbcLocales, bad_dbc_files, sSpellStore, dbcPath, "Spell.dbc"/*, &CustomSpellEntryfmt, &CustomSpellEntryIndex*/);//
     LoadDBC(availableDbcLocales, bad_dbc_files, sSpellCategoriesStore, dbcPath, "SpellCategories.dbc");//15595
     LoadDBC(availableDbcLocales, bad_dbc_files, sSpellCategoryStore, dbcPath, "SpellCategory.dbc");
-    for (uint32 i = 1; i < sSpellStore.GetNumRows(); ++i)
-    {
-        SpellEntry const* spell = sSpellStore.LookupEntry(i);
-        if (!spell)
-            continue;
-
-        if (SpellCategoriesEntry const* category = sSpellCategoriesStore.LookupEntry(spell->SpellCategoriesId))
-            sSpellsByCategoryStore[category->Category].insert(i);
-    }
 
     LoadDBC(availableDbcLocales, bad_dbc_files, sSpellScalingStore, dbcPath, "SpellScaling.dbc");//15595
     LoadDBC(availableDbcLocales, bad_dbc_files, sSpellTotemsStore, dbcPath, "SpellTotems.dbc");//15595
@@ -622,6 +1011,22 @@ void LoadDBCStores(const std::string& dataPath)
     LoadDBC(availableDbcLocales, bad_dbc_files, sSpellRuneCostStore, dbcPath, "SpellRuneCost.dbc");//15595
     LoadDBC(availableDbcLocales, bad_dbc_files, sSpellShapeshiftStore, dbcPath, "SpellShapeshift.dbc");//15595
     LoadDBC(availableDbcLocales, bad_dbc_files, sSpellShapeshiftFormStore, dbcPath, "SpellShapeshiftForm.dbc");//15595
+
+    // Apply database spell hotfixes after all spell DBC stores are loaded and before
+    // any derived maps or SpellInfo entries are built from them.
+    LoadSpellHotfixes();
+
+    sSpellsByCategoryStore.clear();
+    for (uint32 i = 1; i < sSpellStore.GetNumRows(); ++i)
+    {
+        SpellEntry const* spell = sSpellStore.LookupEntry(i);
+        if (!spell)
+            continue;
+
+        if (SpellCategoriesEntry const* category = sSpellCategoriesStore.LookupEntry(spell->SpellCategoriesId))
+            sSpellsByCategoryStore[category->Category].insert(i);
+    }
+
     LoadDBC(availableDbcLocales, bad_dbc_files, sSummonPropertiesStore, dbcPath, "SummonProperties.dbc");//15595
 
     for (uint32 j = 0; j < sSpellEffectScalingStore.GetNumRows(); j++)

@@ -43,6 +43,7 @@ DB2Storage<KeyChainEntry>                   sKeyChainStore(KeyChainfmt);
 DB2Storage<SceneScriptPackageEntry>         sSceneScriptPackageStore(SceneScriptPackagefmt);
 //DB2Storage<SceneScriptPackageMemberEntry>   sSceneScriptPackageMemberStore(SceneScriptPackageMemberfmt);
 DB2Storage<SpellReagentsEntry>              sSpellReagentsStore(SpellReagentsfmt);
+DB2Storage<SpellVisualEntry>                sSpellVisualStore(SpellVisualfmt);
 
 BattlePetBreedSet                           sBattlePetBreedSet;
 BattlePetItemXSpeciesStore                  sBattlePetItemXSpeciesStore;
@@ -151,6 +152,28 @@ void LoadDB2Stores(std::string const& dataPath)
     LoadDB2(availableDb2Locales, bad_db2_files, sSceneScriptPackageStore, db2Path, "SceneScriptPackage.db2");
     //LoadDB2(availableDb2Locales, bad_db2_files, sSceneScriptStore,              db2Path, "SceneScript.db2");
     LoadDB2(availableDb2Locales, bad_db2_files, sSpellReagentsStore, db2Path, "SpellReagents.db2");
+    LoadDB2(availableDb2Locales, bad_db2_files, sSpellVisualStore, db2Path, "SpellVisual.db2");
+
+    // Spell 30939 uses client-side SpellVisual 7822 (ImpactKit 6624, StateKit 6721).
+    // Clear its visual kits in the server's DB2 mirror; WorldSession hotfix replies
+    // send this modified row to the client at runtime, so no client files are touched.
+    if (SpellVisualEntry* visual = sSpellVisualStore.LookupEntryForEdit(7822))
+    {
+        visual->ImpactKit = 0;
+        visual->StateKit = 0;
+        visual->StateDoneKit = 0;
+        visual->PrecastKit = 0;
+        visual->CastKit = 0;
+        visual->ChannelKit = 0;
+        visual->CasterImpactKit = 0;
+        visual->TargetImpactKit = 0;
+        visual->InstantAreaKit = 0;
+        visual->ImpactAreaKit = 0;
+        visual->PersistentAreaKit = 0;
+        SF_LOG_INFO("server.loading", "SpellVisual runtime hotfix prepared: row 7822 visual kits cleared for spell 30939.");
+    }
+    else
+        SF_LOG_ERROR("server.loading", "SpellVisual runtime hotfix: row 7822 not found in SpellVisual.db2!");
 
     for (uint32 i = 0; i < sBattlePetBreedStateStore.GetNumRows(); i++)
         if (BattlePetBreedStateEntry const* breedStateEntry = sBattlePetBreedStateStore.LookupEntry(i))

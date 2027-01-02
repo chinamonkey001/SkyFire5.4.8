@@ -13,6 +13,9 @@
 #include "Implementation/WorldDatabase.h"
 #include "Log.h"
 
+#include <map>
+#include <string>
+
 struct SqlDbc
 {
     std::string const* formatString;
@@ -61,7 +64,7 @@ class DBCStorage
     typedef std::list<char*> StringPoolList;
 public:
     explicit DBCStorage(char const* f)
-        : fmt(f), nCount(0), fieldCount(0), dataTable(NULL)
+        : fmt(f), nCount(0), hotfixRowCount(0), fieldCount(0), dataTable(NULL)
     {
         indexTable.asT = NULL;
     }
@@ -70,10 +73,39 @@ public:
 
     T const* LookupEntry(uint32 id) const
     {
+        auto hotfixItr = hotfixEntries.find(id);
+        if (hotfixItr != hotfixEntries.end())
+            return hotfixItr->second;
+
         return (id >= nCount) ? NULL : indexTable.asT[id];
     }
 
-    uint32  GetNumRows() const { return nCount; }
+    T* AddOrReplaceEntry(uint32 id, T const& entry)
+    {
+        T* copy = new T(entry);
+
+        auto hotfixItr = hotfixEntries.find(id);
+        if (hotfixItr != hotfixEntries.end())
+        {
+            delete hotfixItr->second;
+            hotfixItr->second = copy;
+        }
+        else
+            hotfixEntries.insert(std::make_pair(id, copy));
+
+        if (id >= hotfixRowCount)
+            hotfixRowCount = id + 1;
+
+        return copy;
+    }
+
+    char* StoreString(std::string const& value)
+    {
+        hotfixStringPool.push_back(value);
+        return const_cast<char*>(hotfixStringPool.back().c_str());
+    }
+
+    uint32  GetNumRows() const { return hotfixRowCount > nCount ? hotfixRowCount : nCount; }
     char const* GetFormat() const { return fmt; }
     uint32 GetFieldCount() const { return fieldCount; }
 
@@ -250,6 +282,12 @@ public:
 
     void Clear()
     {
+        for (auto& hotfixEntry : hotfixEntries)
+            delete hotfixEntry.second;
+        hotfixEntries.clear();
+        hotfixStringPool.clear();
+        hotfixRowCount = 0;
+
         if (!indexTable.asT)
             return;
 
@@ -270,6 +308,7 @@ public:
 private:
     char const* fmt;
     uint32 nCount;
+    uint32 hotfixRowCount;
     uint32 fieldCount;
 
     union
@@ -281,6 +320,8 @@ private:
 
     T* dataTable;
     StringPoolList stringPoolList;
+    std::map<uint32, T*> hotfixEntries;
+    std::list<std::string> hotfixStringPool;
     DBCStorage(DBCStorage const& right) = delete;
     DBCStorage& operator=(DBCStorage const& right) = delete;
 };

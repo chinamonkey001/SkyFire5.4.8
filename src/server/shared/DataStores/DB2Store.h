@@ -105,6 +105,7 @@ public:
 
     bool HasRecord(uint32 id) const { return CheckEntry(*this, id); }
     T const* LookupEntry(uint32 id) const { return (id >= nCount) ? NULL : indexTable.asT[id]; }
+    T* LookupEntryForEdit(uint32 id) { return (id >= nCount) ? NULL : const_cast<T*>(indexTable.asT[id]); }
     uint32 GetNumRows() const { return nCount; }
     char const* GetFormat() const { return fmt; }
     uint32 GetFieldCount() const { return fieldCount; }
