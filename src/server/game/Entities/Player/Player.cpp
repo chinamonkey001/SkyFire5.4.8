@@ -12195,7 +12195,11 @@ void Player::PrepareGossipMenu(WorldObject* source, uint32 menuId /*= 0*/, bool 
                         canTalk = false;
                     break;
                 case GOSSIP_OPTION_HEAL_BATTLE_PETS:
-                    if (!HasSpell(119467) || !GetBattlePetMgr()->HasInjuredBattlePets())
+                    // Keep the service visible even when pets are already at full
+                    // health: the On The Mend tutorial can be accepted after a
+                    // level-up healed the pet, and its credit comes from "Heal
+                    // Battle Pets" itself.
+                    if (!HasSpell(119467))
                         canTalk = false;
                     break;
                 case GOSSIP_OPTION_STABLEPET:
@@ -12396,15 +12400,21 @@ void Player::OnGossipSelect(WorldObject* source, uint32 gossipListId, uint32 men
             GetSession()->SendListInventory(guid);
             break;
         case GOSSIP_OPTION_HEAL_BATTLE_PETS:
-            // Recheck eligibility: another session can heal the account's pets
-            // after this menu was opened. Never charge for an ineligible heal.
+        {
             if (!source->ToCreature() || !source->ToCreature()->HasFlag(UNIT_FIELD_NPC_FLAGS, UNIT_NPC_FLAG_STABLEMASTER)
-                || !HasSpell(119467) || !GetBattlePetMgr()->HasInjuredBattlePets())
+                || !HasSpell(119467))
                 return;
-            // This spell heals the journal and grants each regional tutorial's credit.
+            // Heal Battle Pets also carries the regional "Battle Pets Healed"
+            // kill credits. Cast it even when every pet is already full health
+            // so a tutorial accepted after a level-up heal can still complete;
+            // only charge when there was actually something to heal.
+            bool const needsHeal = GetBattlePetMgr()->HasInjuredBattlePets();
             CastSpell(this, 125801, true);
+            if (!needsHeal)
+                cost = 0;
             PlayerTalkClass->SendCloseGossip();
             break;
+        }
 
         case GOSSIP_OPTION_STABLEPET:
             GetSession()->SendStablePet(guid);
