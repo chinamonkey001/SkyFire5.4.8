@@ -2713,7 +2713,7 @@ void WorldSession::HandleRequestHotfix(WorldPacket& recvPacket)
             continue;
 
         ByteBuffer record;
-        store->WriteRecord(entries[i], (uint32)GetSessionDbcLocale(), record);
+        store->WriteRecord(entries[i], (uint32)GetSessionDbLocaleIndex(), record);
 
         WorldPacket data(SMSG_DB_REPLY);
         data << uint32(entries[i]);

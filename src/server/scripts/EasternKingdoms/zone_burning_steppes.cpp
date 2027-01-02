@@ -65,7 +65,7 @@ namespace
     void SendHornDefinition(Player* player)
     {
         ByteBuffer record;
-        sItemSparseStore.WriteRecord(63681, uint32(player->GetSession()->GetSessionDbcLocale()), record);
+        sItemSparseStore.WriteRecord(63681, uint32(player->GetSession()->GetSessionDbLocaleIndex()), record);
         WorldPacket packet(SMSG_DB_REPLY);
         packet << uint32(63681) << uint32(time(NULL)) << uint32(DB2_REPLY_ITEM_SPARSE) << uint32(record.size());
         packet.append(record);
