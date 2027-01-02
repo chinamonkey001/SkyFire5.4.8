@@ -186,6 +186,14 @@ void WorldSession::SendTrainerList(uint64 guid, const std::string& strTitle, uin
                 valid = false;
                 break;
             }
+            if (uint32 starterRaceMask = BattlePetGetStarterRaceMask(tSpell->learnedSpell[i]))
+            {
+                if (!(starterRaceMask & _player->getRaceMask()))
+                {
+                    valid = false;
+                    break;
+                }
+            }
         }
         if (!valid)
             continue;

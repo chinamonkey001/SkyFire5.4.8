@@ -318,6 +318,38 @@ uint16 BattlePetGetSpeciesBySummonSpell(uint32 spellId)
     return itr->second;
 }
 
+// racial starter companion pets taught by Battle Pet Trainers, 0 = not a starter pet
+uint32 BattlePetGetStarterRaceMask(uint32 spellId)
+{
+    switch (spellId)
+    {
+        case 10676: // Orange Tabby Cat
+            return 1u << (RACE_HUMAN - 1);
+        case 10707: // Great Horned Owl
+            return 1u << (RACE_NIGHTELF - 1);
+        case 10711: // Snowshoe Rabbit
+            return (1u << (RACE_DWARF - 1)) | (1u << (RACE_GNOME - 1));
+        case 35907: // Blue Moth
+            return 1u << (RACE_DRAENEI - 1);
+        case 123214: // Gilnean Raven
+            return 1u << (RACE_WORGEN - 1);
+        case 127816: // Jade Crane Chick
+            return (1u << (RACE_PANDAREN_NEUTRAL - 1)) | (1u << (RACE_PANDAREN_ALLIANCE - 1)) | (1u << (RACE_PANDAREN_HORDE - 1));
+        case 10688: // Undercity Cockroach
+            return 1u << (RACE_UNDEAD_PLAYER - 1);
+        case 10709: // Brown Prairie Dog
+            return 1u << (RACE_TAUREN - 1);
+        case 10714: // Black Kingsnake
+            return (1u << (RACE_ORC - 1)) | (1u << (RACE_TROLL - 1));
+        case 36027: // Golden Dragonhawk Hatchling
+            return 1u << (RACE_BLOODELF - 1);
+        case 123212: // Shore Crawler
+            return 1u << (RACE_GOBLIN - 1);
+        default:
+            return 0;
+    }
+}
+
 bool BattlePetSpeciesHasFlag(uint16 speciesId, uint16 flag)
 {
     BattlePetSpeciesEntry const* speciesEntry = sBattlePetSpeciesStore.LookupEntry(speciesId);

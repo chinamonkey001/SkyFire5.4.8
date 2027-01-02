@@ -4922,6 +4922,10 @@ TrainerSpellState Player::GetTrainerSpellState(TrainerSpell const* trainer_spell
         if (!HasFlag(PLAYER_FIELD_PLAYER_FLAGS, PLAYER_FLAGS_BATTLE_PET_ENABLED))
             return TRAINER_SPELL_RED;
 
+        if (uint32 starterRaceMask = BattlePetGetStarterRaceMask(trainer_spell->spell))
+            if (!(starterRaceMask & getRaceMask()))
+                return TRAINER_SPELL_RED;
+
         if (m_battlePetMgr->GetBattlePetCount(speciesId))
             return TRAINER_SPELL_GRAY;
 
